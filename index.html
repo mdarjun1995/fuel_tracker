@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#178a4c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Fuel Expense Tracker</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--tx:#1d2420;--mut:#66706a;--ac:#178a4c;--ac2:#e3f3ea;--pt:#c26a17;--pt2:#fbeedf;--bd:#dde3de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121614;--card:#1b211e;--tx:#e6ece8;--mut:#93a09a;--ac:#3cc77c;--ac2:#1f3529;--pt:#f0a35c;--pt2:#3a2a1a;--bd:#2c3530;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121614;--card:#1b211e;--tx:#e6ece8;--mut:#93a09a;--ac:#3cc77c;--ac2:#1f3529;--pt:#f0a35c;--pt2:#3a2a1a;--bd:#2c3530;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:4px 0 4px}h2{font-size:1rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--ac2);border-radius:10px;padding:10px}.stat.p{background:var(--pt2)}.stat b{display:block;font-size:1.1rem}.stat span{color:var(--mut);font-size:.78rem}
+.big{grid-column:1/-1;background:var(--ac);color:#fff}.big span{color:#fff;opacity:.85}.big b{font-size:1.6rem}
+.month{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;padding:6px 0;font-size:.9rem}
+.bar{height:10px;border-radius:5px;background:var(--bd);display:flex;overflow:hidden}.bar i{display:block;height:100%}
+.c{background:var(--ac)}.pe{background:var(--pt)}
+.legend{font-size:.78rem;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:12px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+label{font-size:.8rem;color:var(--mut);display:block}
+input,select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{padding:8px 14px;min-height:38px;font-size:.85rem;border-radius:20px}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:8px 0}
+.row small{color:var(--mut);display:block}.amt{font-weight:600;white-space:nowrap;text-align:right}
+.del{border:none;background:none;color:var(--mut);padding:6px 8px;min-width:40px;min-height:40px;font-size:1rem}
+@media (max-width:480px){main{padding:10px}.card{padding:12px;border-radius:12px;margin-bottom:10px}h1{font-size:1.25rem}.stat{padding:8px}.stat b{font-size:1rem}.big b{font-size:1.5rem}.month{grid-template-columns:4.6em 1fr auto;font-size:.85rem}.vehs button{padding:12px 4px}.row{align-items:center}.amt{display:flex;align-items:center;gap:2px}}
+.vehs{display:flex;gap:6px;margin-bottom:10px}.vehs button{flex:1}.vehs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.vline{font-size:.85rem;color:var(--mut);margin-top:10px}
+.note{color:var(--mut);font-size:.8rem;margin:0 0 12px}
+</style></head><body><main>
+<h1>⛽ Fuel Expense Tracker</h1>
+<p class="note" id="status">Loading…</p>
+<p class="note"><a href="https://docs.google.com/spreadsheets/d/1cURpiO9RxIKZ_kiuQkO9ddlV6C5Z4Es5cdCol9lkOJs/edit" target="_blank" rel="noopener" style="color:var(--ac)">📊 Open Google Sheet ↗</a></p>
+
+<div class="card"><h2 id="mTitle">This month</h2>
+<div class="stats">
+<div class="stat big"><b id="sMonth">₹0</b><span>Total fuel spend</span></div>
+<div class="stat"><b id="sCng">₹0</b><span>CNG</span></div>
+<div class="stat p"><b id="sPet">₹0</b><span>Petrol</span></div>
+<div class="stat"><b id="sCount">0</b><span>Fill-ups</span></div>
+</div><div class="vline" id="vline"></div></div>
+
+<div class="card"><h2>Monthly expense</h2><div id="months"></div>
+<div class="legend"><i class="c"></i>CNG<i class="pe"></i>Petrol</div></div>
+
+<div class="card" id="formCard"><h2 id="formTitle">Add fill-up</h2>
+<div class="vehs" id="vehs"><button data-v="Altroz" class="on">🚗 Altroz</button><button data-v="Shine">🏍️ Shine</button><button data-v="Jupiter">🛵 Jupiter</button></div>
+<div class="grid">
+<div><label>Date<input type="date" id="fDate"></label></div>
+<div id="fuelBox"><label>Fuel<select id="fFuel"><option>CNG</option><option>Petrol</option></select></label></div>
+<div class="full"><label>Trip (from → to)<input id="fRoute" list="routes" placeholder="Home → Pune"></label>
+<datalist id="routes"></datalist><div class="chips" id="chips"></div></div>
+<div class="cngOnly"><label>CNG kg (optional)<input type="number" step="0.01" id="fKg"></label></div>
+<div class="cngOnly"><label>Price per kg (optional)<input type="number" step="0.01" id="fPrice"></label></div>
+<div class="full"><label>Total amount (₹)<input type="number" step="0.01" id="fTotal"></label></div>
+<button class="pri full" id="fSave">Save</button>
+<button class="full" id="fCancel" hidden>Cancel edit</button>
+</div></div>
+
+<div class="card"><h2>History</h2><div id="list"></div></div>
+<details class="card" id="setup"><summary><b>⚙️ Sheet setup</b></summary>
+<div class="grid" style="margin-top:10px">
+<div class="full"><label>Apps Script web app URL<input id="cUrl" placeholder="https://script.google.com/macros/s/…/exec"></label></div>
+<div class="full"><label>PIN<input id="cPin" type="password"></label></div>
+<button class="pri full" id="cSave">Save &amp; connect</button></div></details>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let entries=[],db=null;
+const money=n=>"₹"+(Math.round(n*100)/100).toLocaleString("en-IN");
+const today=()=>new Date().toISOString().slice(0,10);
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const mLabel=k=>MN[+k.slice(5,7)-1]+" "+k.slice(0,4);
+$("fDate").value=today();
+const fuelOf=e=>e.fuel||"CNG";
+const valid=()=>entries.filter(e=>+e.total>0);
+
+function local(){try{entries=JSON.parse(localStorage.getItem("fuel")||"[]")}catch(e){}}
+function saveLocal(){try{localStorage.setItem("fuel",JSON.stringify(entries))}catch(e){}}
+
+function render(){
+ const list=valid(),cur=today().slice(0,7);
+ const by={};list.forEach(e=>{const k=(e.date||"").slice(0,7);by[k]=by[k]||{c:0,p:0,n:0};by[k][fuelOf(e)==="Petrol"?"p":"c"]+=+e.total;by[k].n++});
+ const m=by[cur]||{c:0,p:0,n:0};
+ $("mTitle").textContent="This month · "+mLabel(cur);
+ $("sMonth").textContent=money(m.c+m.p);$("sCng").textContent=money(m.c);$("sPet").textContent=money(m.p);$("sCount").textContent=m.n;
+ const vt={};list.filter(e=>(e.date||"").startsWith(cur)).forEach(e=>{const v=e.vehicle||"Altroz";vt[v]=(vt[v]||0)+(+e.total)});
+ $("vline").textContent=["Altroz","Shine","Jupiter"].map(v=>v+": "+money(vt[v]||0)).join("  ·  ");
+ const keys=Object.keys(by).sort().reverse().slice(0,12),max=Math.max(1,...keys.map(k=>by[k].c+by[k].p)),box=$("months");box.innerHTML="";
+ if(!keys.length)box.textContent="No data yet.";
+ keys.forEach(k=>{const v=by[k],r=document.createElement("div");r.className="month";
+  const l=document.createElement("span");l.textContent=mLabel(k);
+  const bar=document.createElement("div");bar.className="bar";
+  const c=document.createElement("i");c.className="c";c.style.width=(v.c/max*100)+"%";
+  const p=document.createElement("i");p.className="pe";p.style.width=(v.p/max*100)+"%";bar.append(c,p);
+  const a=document.createElement("b");a.textContent=money(v.c+v.p);r.append(l,bar,a);box.appendChild(r)});
+ // saved trips: most used first
+ const cnt={};list.forEach(e=>{if(e.route)cnt[e.route]=(cnt[e.route]||0)+1});
+ const routes=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+ const dl=$("routes"),ch=$("chips");dl.innerHTML="";ch.innerHTML="";
+ routes.forEach((r,i)=>{const o=document.createElement("option");o.value=r;dl.appendChild(o);
+  if(i<6){const b=document.createElement("button");b.textContent=r;b.onclick=()=>$("fRoute").value=r;ch.appendChild(b)}});
+ const hl=$("list");hl.innerHTML="";
+ const sorted=[...list].sort((x,y)=>(y.date+(y.ts||0))<(x.date+(x.ts||0))?-1:1);
+ if(!sorted.length)hl.textContent="No entries yet.";
+ sorted.slice(0,100).forEach(e=>{const r=document.createElement("div");r.className="row";
+  const l=document.createElement("div"),s=document.createElement("small"),a=document.createElement("div");a.className="amt";
+  l.textContent=(e.vehicle||"Altroz")+" · "+(fuelOf(e)==="Petrol"?"🟠 Petrol":"🟢 CNG")+(e.route?" · "+e.route:"");
+  s.textContent=e.date+(e.kg?` · ${e.kg} kg`:"")+(e.price?` @ ${money(e.price)}/kg`:"");
+  a.textContent=money(e.total);l.appendChild(s);
+  const d=document.createElement("button");d.className="del";d.textContent="✕";
+  d.onclick=()=>{if(d.dataset.c){remove(e.id)}else{d.dataset.c=1;d.textContent="Delete?";setTimeout(()=>{delete d.dataset.c;d.textContent="✕"},3000)}};
+  const ed=document.createElement("button");ed.className="del";ed.textContent="✏️";ed.title="Edit";ed.onclick=()=>startEdit(e);
+  a.append(ed,d);r.append(l,a);hl.appendChild(r)});
+}
+
+const cfg=()=>{try{return JSON.parse(localStorage.getItem("fuelcfg")||"{}")}catch(e){return{}}};
+async function api(action,entry){const c=cfg();if(!c.url){msg("Set up the Google Sheet link below first.");throw 0}
+ const r=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:c.pin,action,entry})});
+ const j=await r.json();if(j.error)throw j.error;entries=j.entries;saveLocal();render();return j}
+async function load(){const c=cfg();if(!c.url){msg("Set up the Google Sheet link below.");$("setup").open=true;return}
+ msg("Loading…");try{const r=await fetch(c.url+"?pin="+encodeURIComponent(c.pin));const j=await r.json();if(j.error)throw j.error;
+ entries=j.entries;saveLocal();render();msg("Synced ✓ with Google Sheet")}catch(x){msg(x==="bad_pin"?"Wrong PIN – check setup below.":"Offline – showing saved copy.")}}
+async function add(e){e.id="e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);e.ts=Date.now();
+ entries.push(e);render();try{await api("add",e);msg("Saved ✓ to Google Sheet")}catch(x){msg(x==="bad_pin"?"Wrong PIN":"Couldn't save – check connection");load()}}
+async function remove(id){try{await api("delete",{id});msg("Deleted ✓")}catch(x){msg("Couldn't delete")}}
+function msg(t){$("status").textContent=t}
+
+const calc=()=>{const k=+$("fKg").value,p=+$("fPrice").value;if(k&&p)$("fTotal").value=(k*p).toFixed(2)};
+$("fKg").oninput=calc;$("fPrice").oninput=calc;
+$("fFuel").onchange=()=>{const cng=$("fFuel").value==="CNG";document.querySelectorAll(".cngOnly").forEach(x=>x.hidden=!cng);if(!cng){$("fKg").value=$("fPrice").value=""}};
+let editing=null;
+function startEdit(e){editing=e;const v=["Altroz","Shine","Jupiter"].includes(e.vehicle)?e.vehicle:"Altroz";
+ document.querySelector('#vehs button[data-v="'+v+'"]').click();
+ if(v==="Altroz"){$("fFuel").value=fuelOf(e);$("fFuel").onchange()}
+ $("fDate").value=e.date||today();$("fRoute").value=e.route||"";$("fKg").value=e.kg||"";$("fPrice").value=e.price||"";$("fTotal").value=e.total||"";
+ $("fSave").textContent="Update entry";$("fCancel").hidden=false;$("formTitle").textContent="Edit fill-up";$("formCard").scrollIntoView({behavior:"smooth"})}
+function endEdit(){editing=null;$("fSave").textContent="Save";$("fCancel").hidden=true;$("formTitle").textContent="Add fill-up"}
+async function updateEntry(e){try{await api("update",e);msg("Updated ✓ in Google Sheet")}catch(x){msg("Couldn't update")}}
+let veh="Altroz";
+$("fCancel").onclick=()=>{endEdit();["fKg","fPrice","fTotal","fRoute"].forEach(i=>$(i).value="");$("fDate").value=today()};
+document.querySelectorAll("#vehs button").forEach(b=>b.onclick=()=>{veh=b.dataset.v;document.querySelectorAll("#vehs button").forEach(x=>x.classList.toggle("on",x===b));const car=veh==="Altroz";$("fuelBox").hidden=!car;$("fFuel").value=car?"CNG":"Petrol";$("fFuel").onchange()});
+$("fSave").onclick=()=>{const total=+$("fTotal").value;if(!total){msg("Enter the total amount (or kg and price per kg).");return}
+ const cng=$("fFuel").value==="CNG",e={vehicle:veh,date:$("fDate").value||today(),fuel:$("fFuel").value,route:$("fRoute").value.trim(),total};
+ if(cng){const kg=+$("fKg").value,p=+$("fPrice").value;if(kg)e.kg=kg;if(p)e.price=p;else if(kg)e.price=+(total/kg).toFixed(2)}
+ if(editing){e.id=editing.id;e.ts=editing.ts;msg("Updating…");updateEntry(e)}else{add(e);msg("Saved ✓")}
+ ["fKg","fPrice","fTotal","fRoute"].forEach(i=>$(i).value="");$("fDate").value=today();endEdit()};
+
+$("cUrl").value=cfg().url||"";$("cPin").value=cfg().pin||"";
+$("cSave").onclick=()=>{try{localStorage.setItem("fuelcfg",JSON.stringify({url:$("cUrl").value.trim(),pin:$("cPin").value.trim()}))}catch(e){}load()};
+local();render();load();
+</script></body></html>
