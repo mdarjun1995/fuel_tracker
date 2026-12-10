@@ -24,8 +24,8 @@ h1,h2,h3,p{margin:0}
 .inp:focus{outline:2px solid var(--ring);outline-offset:1px}
 label{display:block;font-size:.8rem;font-weight:500;margin-bottom:6px}.fld{margin-bottom:14px}.fld.o label::after{content:" (optional)";color:var(--mfg);font-weight:400}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.seg{display:flex;background:var(--mut);padding:3px;border-radius:9px;gap:2px}
-.seg button{flex:1;font:inherit;font-size:.84rem;font-weight:500;height:34px;border:none;border-radius:7px;background:transparent;color:var(--mfg);cursor:pointer;padding:0 8px;white-space:nowrap}
+.seg{display:flex;flex-wrap:wrap;background:var(--mut);padding:3px;border-radius:9px;gap:3px;max-width:100%}
+.seg button{flex:1 1 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:inherit;font-size:.84rem;font-weight:500;height:34px;border:none;border-radius:7px;background:transparent;color:var(--mfg);cursor:pointer;padding:0 12px;white-space:nowrap}
 .seg button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .badge{display:inline-flex;align-items:center;font-size:.7rem;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mfg)}
@@ -101,7 +101,7 @@ async function api(c,action,entry){
  const r=action==="list"?await fetch(c.url+"?pin="+encodeURIComponent(c.pin||"")):await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:c.pin,action,entry})});
  const j=await r.json();if(j.error)throw j.error;return{entries:clean(j.entries),config:j.config,docs:j.docs?cleanDocs(j.docs):null}}
 const Seg=({opts,val,on,lab})=>html`<div className="seg">${opts.map(o=>html`<button key=${o} className=${val===o?"on":""} onClick=${()=>on(o)}>${lab?lab(o):o}</button>`)}</div>`;
-const Pick=p=>p.opts.length>4?html`<select className="inp" value=${p.val} onChange=${e=>p.on(e.target.value)}>${p.opts.map(o=>html`<option key=${o} value=${o}>${p.lab?p.lab(o):o}</option>`)}</select>`:html`<${Seg} ...${p}/>`;
+const Pick=p=>p.opts.length>8?html`<select className="inp" value=${p.val} onChange=${e=>p.on(e.target.value)}>${p.opts.map(o=>html`<option key=${o} value=${o}>${p.lab?p.lab(o):o}</option>`)}</select>`:html`<${Seg} ...${p}/>`;
 const vlab=v=>v==="All"?"All":vInfo(v).icon+" "+v;
 
 function Expiry({docs}){
@@ -196,7 +196,7 @@ function Form({entries,editing,onSubmit,onCancel}){
  return html`<div className="card" id="form"><div className="ch"><h2>${editing?"Edit fill-up":"Add fill-up"}</h2><p>${editing?"Update the details and save.":"Log a fuel purchase."}</p></div><div className="cc">
   <div className="fld"><label>Vehicle</label><${Pick} opts=${CFG.vehicles.map(v=>v.name)} val=${f.veh} on=${pick} lab=${vlab}/></div>
   <div className="two"><div className="fld"><label>Date</label><input className="inp" type="date" value=${f.date} onChange=${e=>set("date",e.target.value)}/></div>
-   <div className="fld"><label>Fuel</label>${fuels.length>1?html`<${Pick} opts=${fuels} val=${f.fuel} on=${v=>set("fuel",v)}/>`:html`<span className="tint" style=${tint(fcol(f.fuel))}>${f.fuel||"—"}</span>`}</div></div>
+   <div className="fld"><label>Fuel</label>${fuels.length?html`<${Pick} opts=${fuels} val=${f.fuel} on=${v=>set("fuel",v)}/>`:html`<span className="sb">No fuel set for this vehicle</span>`}</div></div>
   <div className="fld"><label>Trip (from → to)</label><input className="inp" value=${f.route} list="routes" placeholder="Home → Office" onChange=${e=>set("route",e.target.value)}/>
    <datalist id="routes">${routes.map(r=>html`<option key=${r} value=${r}></option>`)}</datalist>
    <div className="chips">${routes.slice(0,6).map(r=>html`<button key=${r} className=${"btn sm "+(f.route===r?"":"outline")} onClick=${()=>set("route",r)}>${r}</button>`)}</div></div>
