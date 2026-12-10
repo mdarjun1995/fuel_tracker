@@ -1,156 +1,218 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#178a4c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#18181b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Fuel Expense Tracker</title>
+<script>try{var t=localStorage.getItem("fueltheme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{--bg:#f4f6f3;--card:#fff;--tx:#1d2420;--mut:#66706a;--ac:#178a4c;--ac2:#e3f3ea;--pt:#c26a17;--pt2:#fbeedf;--bd:#dde3de;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121614;--card:#1b211e;--tx:#e6ece8;--mut:#93a09a;--ac:#3cc77c;--ac2:#1f3529;--pt:#f0a35c;--pt2:#3a2a1a;--bd:#2c3530;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121614;--card:#1b211e;--tx:#e6ece8;--mut:#93a09a;--ac:#3cc77c;--ac2:#1f3529;--pt:#f0a35c;--pt2:#3a2a1a;--bd:#2c3530;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:640px;margin:0 auto;padding:16px}
-h1{font-size:1.4rem;margin:4px 0 4px}h2{font-size:1rem;margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--ac2);border-radius:10px;padding:10px}.stat.p{background:var(--pt2)}.stat b{display:block;font-size:1.1rem}.stat span{color:var(--mut);font-size:.78rem}
-.big{grid-column:1/-1;background:var(--ac);color:#fff}.big span{color:#fff;opacity:.85}.big b{font-size:1.6rem}
-.month{display:grid;grid-template-columns:5.5em 1fr auto;gap:8px;align-items:center;padding:6px 0;font-size:.9rem}
-.bar{height:10px;border-radius:5px;background:var(--bd);display:flex;overflow:hidden}.bar i{display:block;height:100%}
-.c{background:var(--ac)}.pe{background:var(--pt)}
-.legend{font-size:.78rem;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
-button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:12px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
-label{font-size:.8rem;color:var(--mut);display:block}
-input,select{width:100%;font:inherit;font-size:16px;min-height:44px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);margin-top:2px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips button{padding:8px 14px;min-height:38px;font-size:.85rem;border-radius:20px}
-.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:8px 0}
-.row small{color:var(--mut);display:block}.amt{font-weight:600;white-space:nowrap;text-align:right}
-.del{border:none;background:none;color:var(--mut);padding:6px 8px;min-width:40px;min-height:40px;font-size:1rem}
-@media (max-width:480px){main{padding:10px}.card{padding:12px;border-radius:12px;margin-bottom:10px}h1{font-size:1.25rem}.stat{padding:8px}.stat b{font-size:1rem}.big b{font-size:1.5rem}.month{grid-template-columns:4.6em 1fr auto;font-size:.85rem}.vehs button{padding:12px 4px}.row{align-items:center}.amt{display:flex;align-items:center;gap:2px}}
-.vehs{display:flex;gap:6px;margin-bottom:10px}.vehs button{flex:1}.vehs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.vline{font-size:.85rem;color:var(--mut);margin-top:10px}
-.note{color:var(--mut);font-size:.8rem;margin:0 0 12px}
-</style></head><body><main>
-<h1>⛽ Fuel Expense Tracker</h1>
-<p class="note" id="status">Loading…</p>
-<p class="note"><a href="https://docs.google.com/spreadsheets/d/1cURpiO9RxIKZ_kiuQkO9ddlV6C5Z4Es5cdCol9lkOJs/edit" target="_blank" rel="noopener" style="color:var(--ac)">📊 Open Google Sheet ↗</a></p>
-
-<div class="card"><h2 id="mTitle">This month</h2>
-<div class="stats">
-<div class="stat big"><b id="sMonth">₹0</b><span>Total fuel spend</span></div>
-<div class="stat"><b id="sCng">₹0</b><span>CNG</span></div>
-<div class="stat p"><b id="sPet">₹0</b><span>Petrol</span></div>
-<div class="stat"><b id="sCount">0</b><span>Fill-ups</span></div>
-</div><div class="vline" id="vline"></div></div>
-
-<div class="card"><h2>Monthly expense</h2><div id="months"></div>
-<div class="legend"><i class="c"></i>CNG<i class="pe"></i>Petrol</div></div>
-
-<div class="card" id="formCard"><h2 id="formTitle">Add fill-up</h2>
-<div class="vehs" id="vehs"><button data-v="Altroz" class="on">🚗 Altroz</button><button data-v="Shine">🏍️ Shine</button><button data-v="Jupiter">🛵 Jupiter</button></div>
-<div class="grid">
-<div><label>Date<input type="date" id="fDate"></label></div>
-<div id="fuelBox"><label>Fuel<select id="fFuel"><option>CNG</option><option>Petrol</option></select></label></div>
-<div class="full"><label>Trip (from → to)<input id="fRoute" list="routes" placeholder="Home → Pune"></label>
-<datalist id="routes"></datalist><div class="chips" id="chips"></div></div>
-<div class="cngOnly"><label>CNG kg (optional)<input type="number" step="0.01" id="fKg"></label></div>
-<div class="cngOnly"><label>Price per kg (optional)<input type="number" step="0.01" id="fPrice"></label></div>
-<div class="full"><label>Total amount (₹)<input type="number" step="0.01" id="fTotal"></label></div>
-<button class="pri full" id="fSave">Save</button>
-<button class="full" id="fCancel" hidden>Cancel edit</button>
-</div></div>
-
-<div class="card"><h2>History</h2><div id="list"></div></div>
-<details class="card" id="setup"><summary><b>⚙️ Sheet setup</b></summary>
-<div class="grid" style="margin-top:10px">
-<div class="full"><label>Apps Script web app URL<input id="cUrl" placeholder="https://script.google.com/macros/s/…/exec"></label></div>
-<div class="full"><label>PIN<input id="cPin" type="password"></label></div>
-<button class="pri full" id="cSave">Save &amp; connect</button></div></details>
-</main>
+:root{--bg:#fff;--fg:#09090b;--card:#fff;--mut:#f4f4f5;--mfg:#71717a;--bd:#e4e4e7;--pri:#18181b;--prif:#fafafa;--ring:#a1a1aa;--des:#dc2626;--cng:#16a34a;--pet:#f59e0b;--r:10px}
+:root[data-theme=dark]{--bg:#09090b;--fg:#fafafa;--card:#0c0c0f;--mut:#1f1f23;--mfg:#a1a1aa;--bd:#27272a;--pri:#fafafa;--prif:#18181b;--ring:#52525b;--des:#ef4444;--cng:#22c55e;--pet:#fbbf24;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bg);border-bottom:1px solid var(--bd)}
+.brand{font-weight:700;font-size:1.05rem;flex:1;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.col{display:contents}.sec{display:none}.sec.act{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:calc(var(--r) + 2px);box-shadow:0 1px 2px rgba(0,0,0,.04);margin-bottom:16px}
+.ch{padding:16px 16px 0}.ch h2{font-size:1rem;font-weight:600}.ch p{color:var(--mfg);font-size:.82rem}.cc{padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:500;font-size:.88rem;height:40px;padding:0 16px;border-radius:8px;border:1px solid transparent;background:var(--pri);color:var(--prif);cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.btn:hover{opacity:.9}.btn.outline{background:var(--bg);color:var(--fg);border-color:var(--bd)}.btn.outline:hover{background:var(--mut);opacity:1}
+.btn.ghost{background:transparent;color:var(--fg)}.btn.ghost:hover{background:var(--mut);opacity:1}.btn.des{background:var(--des);color:#fff}
+.btn.sm{height:34px;padding:0 12px;font-size:.8rem}.btn.ic{width:36px;height:36px;padding:0}.btn.w{width:100%}
+.inp,select.inp{width:100%;height:40px;font:inherit;font-size:16px;padding:0 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg)}
+.inp:focus{outline:2px solid var(--ring);outline-offset:1px}
+label{display:block;font-size:.8rem;font-weight:500;margin-bottom:6px}.fld{margin-bottom:14px}.fld.o label::after{content:" (optional)";color:var(--mfg);font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:flex;background:var(--mut);padding:3px;border-radius:9px;gap:2px}
+.seg button{flex:1;font:inherit;font-size:.84rem;font-weight:500;height:34px;border:none;border-radius:7px;background:transparent;color:var(--mfg);cursor:pointer;padding:0 8px;white-space:nowrap}
+.seg button.on{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{display:inline-flex;align-items:center;font-size:.7rem;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mfg)}
+.badge.g{background:color-mix(in srgb,var(--cng) 15%,transparent);color:var(--cng);border-color:transparent}.badge.a{background:color-mix(in srgb,var(--pet) 18%,transparent);color:var(--pet);border-color:transparent}.badge.r{color:var(--des)}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+.grid4 .card{margin:0}.stat{padding:14px}.stat small{color:var(--mfg);font-size:.78rem;display:block}.stat b{font-size:1.45rem;letter-spacing:-.02em;display:block;margin:2px 0}
+.chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:8px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.bc em{font-style:normal;font-size:.72rem;color:var(--mfg)}.bc .st{width:100%;max-width:46px;display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;background:var(--mut)}
+.s1{background:var(--cng)}.s2{background:var(--pet)}
+.leg{display:flex;gap:14px;font-size:.78rem;color:var(--mfg);margin-top:10px}.leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+.vr{margin-bottom:12px}.vr div{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:5px}
+.pb{height:8px;border-radius:99px;background:var(--mut);overflow:hidden}.pb i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tools .seg{flex:1 1 auto}
+.sum{display:flex;justify-content:space-between;color:var(--mfg);font-size:.82rem;margin:2px 0 8px}.sum b{color:var(--fg)}
+.gh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--mut);border:none;border-radius:9px;padding:10px 12px;margin:8px 0 4px;cursor:pointer}
+.gh .ar{transition:transform .2s;color:var(--mfg)}.gh.o .ar{transform:rotate(90deg)}.gh .sb{color:var(--mfg);font-size:.76rem}
+.it{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:9px;cursor:pointer;animation:fd .18s}
+.it:hover,.it.sel{background:var(--mut)}
+.av{width:38px;height:38px;border-radius:99px;display:grid;place-items:center;font-size:1.15rem;flex:none;background:color-mix(in srgb,var(--cng) 15%,transparent)}.av.p{background:color-mix(in srgb,var(--pet) 18%,transparent)}
+.mn{flex:1;min-width:0}.mn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.sb{color:var(--mfg);font-size:.78rem}
+.meta{display:none;color:var(--mfg);font-size:.82rem;width:150px}.amt{font-weight:600;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;padding:2px 8px 10px 58px;animation:fd .18s}
+.empty{text-align:center;color:var(--mfg);padding:28px 0}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--mfg);display:inline-block;margin-right:6px}.dot.ok{background:var(--cng)}.dot.err{background:var(--des)}.dot.load{background:var(--pet);animation:pl 1s infinite}
+.sync{font-size:.78rem;color:var(--mfg);max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bottom button{font:inherit;font-size:.7rem;border:none;background:none;color:var(--mfg);padding:8px 0 7px;cursor:pointer}.bottom button span{display:block;font-size:1.25rem;line-height:1.2}.bottom button.on{color:var(--fg);font-weight:600}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;animation:fd .15s}
+.dlg{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;width:100%;max-width:380px}.dlg h3{font-size:1.05rem;margin-bottom:6px}.dlg p{color:var(--mfg);margin-bottom:18px}.df{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--pri);color:var(--prif);padding:10px 16px;border-radius:10px;font-size:.86rem;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:fd .2s}
+.err{color:var(--des);font-size:.82rem;margin-bottom:10px}
+@keyframes fd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}@keyframes pl{50%{opacity:.35}}
+@media(min-width:640px){.meta{display:block}}
+@media(min-width:900px){body{padding-bottom:0}.bottom{display:none}.toast{bottom:24px}.layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+ .col{display:flex;flex-direction:column}.col.l{position:sticky;top:72px}.sec{display:block!important}.sync{max-width:none}}
+@media(min-width:1100px){.grid4{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<div id="root" style="padding:16px">Loading…</div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-let entries=[],db=null;
-const money=n=>"₹"+(Math.round(n*100)/100).toLocaleString("en-IN");
-const today=()=>new Date().toISOString().slice(0,10);
+const {useState,useEffect,useMemo}=React;
+const html=htm.bind(React.createElement);
+const VEH={Altroz:"🚗",Shine:"🏍️",Jupiter:"🛵"};
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const money=n=>"₹"+(Math.round(n*100)/100).toLocaleString("en-IN");
+const short=n=>n>=1000?(n/1000).toFixed(1)+"k":String(Math.round(n));
+const today=()=>new Date().toISOString().slice(0,10);
 const mLabel=k=>MN[+k.slice(5,7)-1]+" "+k.slice(0,4);
-$("fDate").value=today();
-const fuelOf=e=>e.fuel||"CNG";
-const valid=()=>entries.filter(e=>+e.total>0);
+const fmtD=d=>{const x=d.split("-");return (+x[2])+" "+MN[+x[1]-1]};
+const clean=l=>l.map(x=>({...x,vehicle:VEH[x.vehicle]?x.vehicle:"Altroz",fuel:x.fuel==="Petrol"?"Petrol":"CNG",date:String(x.date||""),route:String(x.route||""),total:+x.total||0})).filter(e=>e.total>0&&e.date);
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzQAuvrncZ3rSmN9zdwS6s35DUq_pg3i8p99iKDQV52phIaWywJDdqg-zVcXmL1OrctLg/exec"; // ← paste your Apps Script web app URL here (ends in /exec)
+const hasUrl=()=>SCRIPT_URL.startsWith("https://");
+const cfgGet=()=>{let c={};try{c=JSON.parse(localStorage.getItem("fuelcfg")||"{}")}catch(e){}return{url:hasUrl()?SCRIPT_URL:(c.url||""),pin:c.pin||""}};
+async function api(c,action,entry){
+ if(!c.url)throw "no_cfg";
+ const r=action==="list"?await fetch(c.url+"?pin="+encodeURIComponent(c.pin||"")):await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:c.pin,action,entry})});
+ const j=await r.json();if(j.error)throw j.error;return clean(j.entries)}
+const Seg=({opts,val,on,cls})=>html`<div className=${"seg "+(cls||"")}>${opts.map(o=>html`<button key=${o} className=${val===o?"on":""} onClick=${()=>on(o)}>${o}</button>`)}</div>`;
 
-function local(){try{entries=JSON.parse(localStorage.getItem("fuel")||"[]")}catch(e){}}
-function saveLocal(){try{localStorage.setItem("fuel",JSON.stringify(entries))}catch(e){}}
+function Dash({entries}){
+ const cur=today().slice(0,7);
+ const D=useMemo(()=>{const by={},vt={};let ps=0,pn=0;
+  entries.forEach(e=>{const k=e.date.slice(0,7);const b=by[k]=by[k]||{c:0,p:0,n:0};b[e.fuel==="Petrol"?"p":"c"]+=e.total;b.n++;
+   if(k===cur){vt[e.vehicle]=(vt[e.vehicle]||0)+e.total;if(e.fuel==="CNG"&&e.price){ps+=e.price;pn++}}});
+  let [y,m]=cur.split("-").map(Number);const ks=[];for(let i=0;i<6;i++){ks.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(m===0){m=12;y--}}
+  return{by,vt,ks,avgP:pn?ps/pn:0}},[entries]);
+ const cm=D.by[cur]||{c:0,p:0,n:0},tot=cm.c+cm.p,pm=D.by[D.ks[4]],ptot=pm?pm.c+pm.p:0;
+ const delta=ptot?Math.round((tot-ptot)/ptot*100):null;
+ const max=Math.max(1,...D.ks.map(k=>{const b=D.by[k];return b?b.c+b.p:0}));
+ const S=(l,v,sub)=>html`<div className="card stat"><small>${l}</small><b>${v}</b>${sub}</div>`;
+ return html`<div>
+  <div className="grid4">
+   ${S("This month · "+mLabel(cur),money(tot),delta===null?html`<span className="sb">No data last month</span>`:html`<span className=${"badge "+(delta>0?"a":"g")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs last month</span>`)}
+   ${S("CNG",money(cm.c),html`<span className="sb">${D.avgP?"Avg "+money(D.avgP)+"/kg":"—"}</span>`)}
+   ${S("Petrol",money(cm.p),html`<span className="sb">Bikes & car</span>`)}
+   ${S("Fill-ups",cm.n,html`<span className="sb">${cm.n?"Avg "+money(tot/cm.n):"—"} each</span>`)}
+  </div>
+  <div className="card"><div className="ch"><h2>Monthly expense</h2><p>Last 6 months</p></div><div className="cc">
+   <div className="chart">${D.ks.map(k=>{const b=D.by[k]||{c:0,p:0};return html`<div className="bc" key=${k} title=${mLabel(k)+": "+money(b.c+b.p)}>
+    <em>${b.c+b.p?short(b.c+b.p):""}</em><div className="st" style=${{height:Math.max(2,(b.c+b.p)/max*120)+"px"}}>
+    <div className="s1" style=${{flex:b.c}}></div><div className="s2" style=${{flex:b.p}}></div></div><em>${MN[+k.slice(5)-1]}</em></div>`})}</div>
+   <div className="leg"><span><i className="s1"></i>CNG</span><span><i className="s2"></i>Petrol</span></div></div></div>
+  <div className="card"><div className="ch"><h2>By vehicle</h2><p>${mLabel(cur)}</p></div><div className="cc">
+   ${Object.keys(VEH).map(v=>{const a=D.vt[v]||0;return html`<div className="vr" key=${v}><div><span>${VEH[v]} ${v}</span><b>${money(a)}</b></div><div className="pb"><i style=${{width:(tot?a/tot*100:0)+"%"}}></i></div></div>`})}</div></div></div>`}
 
-function render(){
- const list=valid(),cur=today().slice(0,7);
- const by={};list.forEach(e=>{const k=(e.date||"").slice(0,7);by[k]=by[k]||{c:0,p:0,n:0};by[k][fuelOf(e)==="Petrol"?"p":"c"]+=+e.total;by[k].n++});
- const m=by[cur]||{c:0,p:0,n:0};
- $("mTitle").textContent="This month · "+mLabel(cur);
- $("sMonth").textContent=money(m.c+m.p);$("sCng").textContent=money(m.c);$("sPet").textContent=money(m.p);$("sCount").textContent=m.n;
- const vt={};list.filter(e=>(e.date||"").startsWith(cur)).forEach(e=>{const v=e.vehicle||"Altroz";vt[v]=(vt[v]||0)+(+e.total)});
- $("vline").textContent=["Altroz","Shine","Jupiter"].map(v=>v+": "+money(vt[v]||0)).join("  ·  ");
- const keys=Object.keys(by).sort().reverse().slice(0,12),max=Math.max(1,...keys.map(k=>by[k].c+by[k].p)),box=$("months");box.innerHTML="";
- if(!keys.length)box.textContent="No data yet.";
- keys.forEach(k=>{const v=by[k],r=document.createElement("div");r.className="month";
-  const l=document.createElement("span");l.textContent=mLabel(k);
-  const bar=document.createElement("div");bar.className="bar";
-  const c=document.createElement("i");c.className="c";c.style.width=(v.c/max*100)+"%";
-  const p=document.createElement("i");p.className="pe";p.style.width=(v.p/max*100)+"%";bar.append(c,p);
-  const a=document.createElement("b");a.textContent=money(v.c+v.p);r.append(l,bar,a);box.appendChild(r)});
- // saved trips: most used first
- const cnt={};list.forEach(e=>{if(e.route)cnt[e.route]=(cnt[e.route]||0)+1});
- const routes=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
- const dl=$("routes"),ch=$("chips");dl.innerHTML="";ch.innerHTML="";
- routes.forEach((r,i)=>{const o=document.createElement("option");o.value=r;dl.appendChild(o);
-  if(i<6){const b=document.createElement("button");b.textContent=r;b.onclick=()=>$("fRoute").value=r;ch.appendChild(b)}});
- const hl=$("list");hl.innerHTML="";
- const sorted=[...list].sort((x,y)=>(y.date+(y.ts||0))<(x.date+(x.ts||0))?-1:1);
- if(!sorted.length)hl.textContent="No entries yet.";
- sorted.slice(0,100).forEach(e=>{const r=document.createElement("div");r.className="row";
-  const l=document.createElement("div"),s=document.createElement("small"),a=document.createElement("div");a.className="amt";
-  l.textContent=(e.vehicle||"Altroz")+" · "+(fuelOf(e)==="Petrol"?"🟠 Petrol":"🟢 CNG")+(e.route?" · "+e.route:"");
-  s.textContent=e.date+(e.kg?` · ${e.kg} kg`:"")+(e.price?` @ ${money(e.price)}/kg`:"");
-  a.textContent=money(e.total);l.appendChild(s);
-  const d=document.createElement("button");d.className="del";d.textContent="✕";
-  d.onclick=()=>{if(d.dataset.c){remove(e.id)}else{d.dataset.c=1;d.textContent="Delete?";setTimeout(()=>{delete d.dataset.c;d.textContent="✕"},3000)}};
-  const ed=document.createElement("button");ed.className="del";ed.textContent="✏️";ed.title="Edit";ed.onclick=()=>startEdit(e);
-  a.append(ed,d);r.append(l,a);hl.appendChild(r)});
-}
+function Form({entries,editing,onSubmit,onCancel}){
+ const blank=()=>({veh:"Altroz",fuel:"CNG",date:today(),route:"",kg:"",price:"",total:""});
+ const [f,setF]=useState(blank),[err,setErr]=useState("");
+ useEffect(()=>{setErr("");setF(editing?{veh:editing.vehicle,fuel:editing.fuel,date:editing.date,route:editing.route,kg:editing.kg||"",price:editing.price||"",total:editing.total}:blank())},[editing]);
+ const routes=useMemo(()=>{const c={};entries.forEach(e=>{if(e.route)c[e.route]=(c[e.route]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])},[entries]);
+ const set=(k,v)=>setF(p=>{const n={...p,[k]:v};if((k==="kg"||k==="price")&&+n.kg&&+n.price)n.total=(n.kg*n.price).toFixed(2);return n});
+ const car=f.veh==="Altroz",cng=car&&f.fuel==="CNG";
+ const pick=v=>setF(p=>({...p,veh:v,fuel:v==="Altroz"?p.fuel:"Petrol",kg:v==="Altroz"?p.kg:"",price:v==="Altroz"?p.price:""}));
+ const submit=()=>{const total=+f.total;if(!total){setErr("Enter the total amount (or kg and price per kg).");return}
+  const e={vehicle:f.veh,date:f.date||today(),fuel:car?f.fuel:"Petrol",route:f.route.trim(),total};
+  if(cng){const kg=+f.kg,p=+f.price;if(kg)e.kg=kg;if(p)e.price=p;else if(kg)e.price=+(total/kg).toFixed(2)}
+  onSubmit(e);setF(blank());setErr("")};
+ return html`<div className="card" id="form"><div className="ch"><h2>${editing?"Edit fill-up":"Add fill-up"}</h2><p>${editing?"Update the details and save.":"Log a CNG or petrol fill-up."}</p></div><div className="cc">
+  <div className="fld"><label>Vehicle</label><${Seg} opts=${Object.keys(VEH)} val=${f.veh} on=${pick}/></div>
+  <div className="two"><div className="fld"><label>Date</label><input className="inp" type="date" value=${f.date} onChange=${e=>set("date",e.target.value)}/></div>
+   ${car?html`<div className="fld"><label>Fuel</label><${Seg} opts=${["CNG","Petrol"]} val=${f.fuel} on=${v=>set("fuel",v)}/></div>`:html`<div className="fld"><label>Fuel</label><span className="badge a">Petrol</span></div>`}</div>
+  <div className="fld"><label>Trip (from → to)</label><input className="inp" value=${f.route} list="routes" placeholder="Home → Pune" onChange=${e=>set("route",e.target.value)}/>
+   <datalist id="routes">${routes.map(r=>html`<option key=${r} value=${r}></option>`)}</datalist>
+   <div className="chips">${routes.slice(0,6).map(r=>html`<button key=${r} className=${"btn sm "+(f.route===r?"":"outline")} onClick=${()=>set("route",r)}>${r}</button>`)}</div></div>
+  ${cng&&html`<div className="two"><div className="fld o"><label>CNG kg</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.kg} onChange=${e=>set("kg",e.target.value)}/></div>
+   <div className="fld o"><label>Price per kg</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.price} onChange=${e=>set("price",e.target.value)}/></div></div>`}
+  <div className="fld"><label>Total amount (₹)</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.total} onChange=${e=>set("total",e.target.value)}/></div>
+  ${err&&html`<div className="err">${err}</div>`}
+  <button className="btn w" onClick=${submit}>${editing?"Update entry":"Save fill-up"}</button>
+  ${editing&&html`<button className="btn outline w" style=${{marginTop:8}} onClick=${onCancel}>Cancel</button>`}</div></div>`}
 
-const cfg=()=>{try{return JSON.parse(localStorage.getItem("fuelcfg")||"{}")}catch(e){return{}}};
-async function api(action,entry){const c=cfg();if(!c.url){msg("Set up the Google Sheet link below first.");throw 0}
- const r=await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:c.pin,action,entry})});
- const j=await r.json();if(j.error)throw j.error;entries=j.entries;saveLocal();render();return j}
-async function load(){const c=cfg();if(!c.url){msg("Set up the Google Sheet link below.");$("setup").open=true;return}
- msg("Loading…");try{const r=await fetch(c.url+"?pin="+encodeURIComponent(c.pin));const j=await r.json();if(j.error)throw j.error;
- entries=j.entries;saveLocal();render();msg("Synced ✓ with Google Sheet")}catch(x){msg(x==="bad_pin"?"Wrong PIN – check setup below.":"Offline – showing saved copy.")}}
-async function add(e){e.id="e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);e.ts=Date.now();
- entries.push(e);render();try{await api("add",e);msg("Saved ✓ to Google Sheet")}catch(x){msg(x==="bad_pin"?"Wrong PIN":"Couldn't save – check connection");load()}}
-async function remove(id){try{await api("delete",{id});msg("Deleted ✓")}catch(x){msg("Couldn't delete")}}
-function msg(t){$("status").textContent=t}
+function History({entries,onEdit,onDelete}){
+ const [q,setQ]=useState(""),[veh,setVeh]=useState("All"),[fuel,setFuel]=useState("All"),[sort,setSort]=useState("Newest");
+ const [open,setOpen]=useState(()=>new Set([today().slice(0,7)])),[sel,setSel]=useState(null),[del,setDel]=useState(null);
+ const list=useMemo(()=>{const s=q.trim().toLowerCase();
+  return entries.filter(e=>(veh==="All"||e.vehicle===veh)&&(fuel==="All"||e.fuel===fuel)&&(!s||(e.route+" "+e.vehicle+" "+e.fuel+" "+e.date).toLowerCase().includes(s)))
+   .sort((a,b)=>sort==="Highest"?b.total-a.total:sort==="Oldest"?(a.date<b.date?-1:1):(a.date<b.date?1:-1))},[entries,q,veh,fuel,sort]);
+ const groups=useMemo(()=>{const m={};list.forEach(e=>{const k=e.date.slice(0,7);const g=m[k]=m[k]||{k,c:0,p:0,items:[]};g[e.fuel==="Petrol"?"p":"c"]+=e.total;g.items.push(e)});
+  return Object.values(m).sort((a,b)=>sort==="Oldest"?(a.k<b.k?-1:1):(a.k<b.k?1:-1))},[list,sort]);
+ const filtered=q||veh!=="All"||fuel!=="All";
+ const toggle=k=>setOpen(s=>{const n=new Set(s);n.has(k)?n.delete(k):n.add(k);return n});
+ return html`<div className="card"><div className="ch"><h2>History</h2><p>Tap an entry to edit or delete it.</p></div><div className="cc">
+  <div className="tools"><input className="inp" type="search" placeholder="Search trip, vehicle, date…" value=${q} onChange=${e=>setQ(e.target.value)}/>
+   <${Seg} opts=${["All",...Object.keys(VEH)]} val=${veh} on=${setVeh}/>
+   <${Seg} opts=${["All","CNG","Petrol"]} val=${fuel} on=${setFuel}/>
+   <${Seg} opts=${["Newest","Oldest","Highest"]} val=${sort} on=${setSort}/></div>
+  <div className="sum"><span>${list.length} ${list.length===1?"entry":"entries"}</span><b>${money(list.reduce((s,e)=>s+e.total,0))}</b></div>
+  ${!groups.length&&html`<div className="empty">No entries found.</div>`}
+  ${groups.map(g=>{const o=filtered||open.has(g.k);return html`<div key=${g.k}>
+   <button className=${"gh"+(o?" o":"")} onClick=${()=>toggle(g.k)}><span className="ar">▸</span>
+    <div className="mn"><b>${mLabel(g.k)}</b><div className="sb">${g.items.length} ${g.items.length===1?"fill-up":"fill-ups"}${g.c?" · CNG "+money(g.c):""}${g.p?" · Petrol "+money(g.p):""}</div></div><b className="amt">${money(g.c+g.p)}</b></button>
+   ${o&&g.items.map(e=>html`<div key=${e.id}>
+    <div className=${"it"+(sel===e.id?" sel":"")} onClick=${()=>setSel(sel===e.id?null:e.id)}>
+     <div className=${"av"+(e.fuel==="Petrol"?" p":"")}>${VEH[e.vehicle]}</div>
+     <div className="mn"><b>${e.route||e.vehicle+" fill-up"}</b><div className="sb">${fmtD(e.date)} · ${e.vehicle} · <span className=${"badge "+(e.fuel==="Petrol"?"a":"g")}>${e.fuel}</span></div></div>
+     <div className="meta">${e.kg?e.kg+" kg":""}${e.price?" @ "+money(e.price)+"/kg":""}</div>
+     <span className="amt">${money(e.total)}</span></div>
+    ${sel===e.id&&html`<div className="acts"><button className="btn outline sm" onClick=${()=>onEdit(e)}>✏️ Edit</button><button className="btn outline sm" onClick=${()=>setDel(e)}>🗑 Delete</button></div>`}</div>`)}</div>`})}
+  </div>
+  ${del&&html`<div className="ov" onClick=${()=>setDel(null)}><div className="dlg" onClick=${e=>e.stopPropagation()}><h3>Delete this entry?</h3>
+   <p>${fmtD(del.date)} · ${del.vehicle} · ${money(del.total)}. This also removes it from your Google Sheet.</p>
+   <div className="df"><button className="btn outline" onClick=${()=>setDel(null)}>Cancel</button><button className="btn des" onClick=${()=>{onDelete(del);setDel(null);setSel(null)}}>Delete</button></div></div></div>`}</div>`}
 
-const calc=()=>{const k=+$("fKg").value,p=+$("fPrice").value;if(k&&p)$("fTotal").value=(k*p).toFixed(2)};
-$("fKg").oninput=calc;$("fPrice").oninput=calc;
-$("fFuel").onchange=()=>{const cng=$("fFuel").value==="CNG";document.querySelectorAll(".cngOnly").forEach(x=>x.hidden=!cng);if(!cng){$("fKg").value=$("fPrice").value=""}};
-let editing=null;
-function startEdit(e){editing=e;const v=["Altroz","Shine","Jupiter"].includes(e.vehicle)?e.vehicle:"Altroz";
- document.querySelector('#vehs button[data-v="'+v+'"]').click();
- if(v==="Altroz"){$("fFuel").value=fuelOf(e);$("fFuel").onchange()}
- $("fDate").value=e.date||today();$("fRoute").value=e.route||"";$("fKg").value=e.kg||"";$("fPrice").value=e.price||"";$("fTotal").value=e.total||"";
- $("fSave").textContent="Update entry";$("fCancel").hidden=false;$("formTitle").textContent="Edit fill-up";$("formCard").scrollIntoView({behavior:"smooth"})}
-function endEdit(){editing=null;$("fSave").textContent="Save";$("fCancel").hidden=true;$("formTitle").textContent="Add fill-up"}
-async function updateEntry(e){try{await api("update",e);msg("Updated ✓ in Google Sheet")}catch(x){msg("Couldn't update")}}
-let veh="Altroz";
-$("fCancel").onclick=()=>{endEdit();["fKg","fPrice","fTotal","fRoute"].forEach(i=>$(i).value="");$("fDate").value=today()};
-document.querySelectorAll("#vehs button").forEach(b=>b.onclick=()=>{veh=b.dataset.v;document.querySelectorAll("#vehs button").forEach(x=>x.classList.toggle("on",x===b));const car=veh==="Altroz";$("fuelBox").hidden=!car;$("fFuel").value=car?"CNG":"Petrol";$("fFuel").onchange()});
-$("fSave").onclick=()=>{const total=+$("fTotal").value;if(!total){msg("Enter the total amount (or kg and price per kg).");return}
- const cng=$("fFuel").value==="CNG",e={vehicle:veh,date:$("fDate").value||today(),fuel:$("fFuel").value,route:$("fRoute").value.trim(),total};
- if(cng){const kg=+$("fKg").value,p=+$("fPrice").value;if(kg)e.kg=kg;if(p)e.price=p;else if(kg)e.price=+(total/kg).toFixed(2)}
- if(editing){e.id=editing.id;e.ts=editing.ts;msg("Updating…");updateEntry(e)}else{add(e);msg("Saved ✓")}
- ["fKg","fPrice","fTotal","fRoute"].forEach(i=>$(i).value="");$("fDate").value=today();endEdit()};
+function Setup({cfg,onSave}){
+ const [u,setU]=useState(cfg.url||""),[p,setP]=useState(cfg.pin||"");
+ return html`<div className="card"><div className="ch"><h2>Google Sheet connection</h2><p>Saved on this device only.</p></div><div className="cc">
+  ${!hasUrl()&&html`<div className="fld"><label>Apps Script web app URL</label><input className="inp" value=${u} placeholder="https://script.google.com/macros/s/…/exec" onChange=${e=>setU(e.target.value)}/></div>`}
+  <div className="fld"><label>PIN</label><input className="inp" type="password" value=${p} onChange=${e=>setP(e.target.value)}/></div>
+  <button className="btn w" onClick=${()=>onSave({url:u.trim(),pin:p.trim()})}>Save & connect</button></div></div>`}
 
-$("cUrl").value=cfg().url||"";$("cPin").value=cfg().pin||"";
-$("cSave").onclick=()=>{try{localStorage.setItem("fuelcfg",JSON.stringify({url:$("cUrl").value.trim(),pin:$("cPin").value.trim()}))}catch(e){}load()};
-local();render();load();
+function App(){
+ const [entries,setEntries]=useState(()=>{try{return clean(JSON.parse(localStorage.getItem("fuel")||"[]"))}catch(e){return[]}});
+ const [st,setSt]=useState({t:"Loading…",k:"load"}),[cfg,setCfg]=useState(cfgGet),[editing,setEditing]=useState(null),[toast,setToast]=useState("");
+ const [tab,setTab]=useState(()=>cfgGet().url&&cfgGet().pin?"home":"set");
+ const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("fueltheme")}catch(e){}return matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"});
+ useEffect(()=>{document.documentElement.dataset.theme=theme||"light";try{localStorage.setItem("fueltheme",theme)}catch(e){}},[theme]);
+ const flash=t=>{setToast(t);clearTimeout(window.__t);window.__t=setTimeout(()=>setToast(""),2500)};
+ const keep=l=>{setEntries(l);try{localStorage.setItem("fuel",JSON.stringify(l))}catch(e){}};
+ const load=async(c=cfg)=>{if(!c.url){setSt({t:"Not connected",k:"err"});return}
+  setSt({t:"Syncing…",k:"load"});try{keep(await api(c,"list"));setSt({t:"Synced with Google Sheet",k:"ok"})}catch(x){setSt({t:x==="bad_pin"?"Wrong PIN":"Offline – saved copy",k:"err"})}};
+ useEffect(()=>{load()},[]);
+ const run=async(action,entry,ok)=>{setSt({t:"Saving…",k:"load"});try{keep(await api(cfg,action,entry));setSt({t:"Synced with Google Sheet",k:"ok"});flash(ok)}catch(x){flash(x==="bad_pin"?"Wrong PIN":"Couldn't save – check connection");load()}};
+ const submit=e=>{
+  if(editing){const u={...e,id:editing.id};setEntries(l=>l.map(o=>o.id===u.id?u:o));setEditing(null);run("update",u,"Entry updated ✓")}
+  else{const n={...e,id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};setEntries(l=>[...l,n]);run("add",n,"Fill-up saved ✓")}};
+ const del=e=>{setEntries(l=>l.filter(o=>o.id!==e.id));run("delete",{id:e.id},"Entry deleted")};
+ const edit=e=>{setEditing(e);setTab("add");window.scrollTo({top:0,behavior:"smooth"})};
+ const save=c=>{try{localStorage.setItem("fuelcfg",JSON.stringify(c))}catch(e){}setCfg(c);load(c);setTab("home")};
+ const exportCsv=()=>{const rows=[["Date","Vehicle","Fuel","Trip","kg","Price/kg","Total"],...entries.map(e=>[e.date,e.vehicle,e.fuel,e.route,e.kg||"",e.price||"",e.total])];
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="fuel-expenses.csv";a.click()};
+ const sec=t=>"sec"+(tab===t?" act":"");
+ return html`<div>
+  <header className="top"><div className="brand">⛽ Fuel Tracker</div><div className="sync"><span className=${"dot "+st.k}></span>${st.t}</div>
+   <button className="btn outline ic" title="Refresh" onClick=${()=>load()}>⟳</button>
+   <button className="btn outline ic" title="Export CSV" onClick=${exportCsv}>⬇</button>
+   <button className="btn outline ic" title="Theme" onClick=${()=>setTheme(theme==="dark"?"light":"dark")}>${theme==="dark"?"☀️":"🌙"}</button></header>
+  <div className="wrap"><div className="layout">
+   <div className="col l"><div className=${sec("add")}><${Form} entries=${entries} editing=${editing} onSubmit=${submit} onCancel=${()=>setEditing(null)}/></div>
+    <div className=${sec("set")}><${Setup} cfg=${cfg} onSave=${save}/></div></div>
+   <div className="col"><div className=${sec("home")}><${Dash} entries=${entries}/></div>
+    <div className=${sec("hist")}><${History} entries=${entries} onEdit=${edit} onDelete=${del}/></div></div>
+  </div></div>
+  <nav className="bottom">${[["home","📊","Overview"],["add","➕","Add"],["hist","🧾","History"],["set","⚙️","Sheet"]].map(([t,i,l])=>html`<button key=${t} className=${tab===t?"on":""} onClick=${()=>setTab(t)}><span>${i}</span>${l}</button>`)}</nav>
+  ${toast&&html`<div className="toast">${toast}</div>`}</div>`}
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
 </script></body></html>
