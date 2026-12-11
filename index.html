@@ -76,6 +76,19 @@ const SCRIPT_URL="";
 const PAL=["#16a34a","#f59e0b","#3b82f6","#a855f7","#ec4899","#14b8a6","#ef4444","#84cc16"];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 let CFG={title:"Fuel Tracker",currency:"₹",locale:"en-IN",vehicles:[],fuels:[],sheetUrl:"",docTypes:["Insurance","PUC","Registration (RC)","Fitness","Road Tax","Permit","FASTag","Driving Licence","Other"],remindDays:30};
+const CFG0={...CFG};
+const S=x=>typeof x==="string"||typeof x==="number"?String(x):"";
+const A=x=>Array.isArray(x)?x:[];
+const sane=c=>{c=c||{};return{...CFG0,...c,title:S(c.title)||"Fuel Tracker",currency:S(c.currency)||"₹",locale:S(c.locale)||"en-IN",sheetUrl:S(c.sheetUrl),remindDays:+c.remindDays||30,
+ vehicles:A(c.vehicles).map(v=>({name:S(v&&v.name),icon:S(v&&v.icon)||"🚘",fuels:A(v&&v.fuels).map(S).filter(Boolean),reg:S(v&&v.reg),model:S(v&&v.model)})).filter(v=>v.name),
+ fuels:A(c.fuels).map(f=>({name:S(f&&f.name),unit:S(f&&f.unit)})).filter(f=>f.name),
+ docTypes:(A(c.docTypes).length?A(c.docTypes):CFG0.docTypes).map(S).filter(Boolean)}};
+class EB extends React.Component{constructor(p){super(p);this.state={e:null}}static getDerivedStateFromError(e){return{e}}
+ render(){if(!this.state.e)return this.props.children;
+  const reset=()=>{["fuelconf","fuel","fuel_docs"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()};
+  return React.createElement("div",{style:{padding:24,maxWidth:420,margin:"40px auto",textAlign:"center"}},React.createElement("h2",null,"Something went wrong"),
+   React.createElement("p",{style:{color:"#71717a",margin:"10px 0 16px"}},"Saved data on this device may be out of date. Resetting it reloads everything fresh from your Google Sheet. Your sheet is not changed."),
+   React.createElement("button",{className:"btn",onClick:reset},"Reset saved data & reload"))}}
 const fcol=f=>{const i=CFG.fuels.findIndex(x=>x.name===f);return PAL[(i<0?CFG.fuels.length:i)%PAL.length]};
 const unitOf=f=>(CFG.fuels.find(x=>x.name===f)||{}).unit||"";
 const vInfo=v=>CFG.vehicles.find(x=>x.name===v)||{name:v,icon:"🚘",fuels:CFG.fuels.map(x=>x.name)};
@@ -258,7 +271,7 @@ function Setup({cfg,onSave,onRefresh}){
 
 function App(){
  const [entries,setEntries]=useState(()=>{try{return clean(JSON.parse(localStorage.getItem("fuel")||"[]"))}catch(e){return[]}});
- const [conf,setConf]=useState(()=>{try{return JSON.parse(localStorage.getItem("fuelconf"))||CFG}catch(e){return CFG}});
+ const [conf,setConf]=useState(()=>{try{return sane(JSON.parse(localStorage.getItem("fuelconf")))}catch(e){return CFG}});
  CFG=conf;
  const [docs,setDocs]=useState(()=>{try{return cleanDocs(JSON.parse(localStorage.getItem("fuel_docs")||"[]"))}catch(e){return[]}}),[docForm,setDocForm]=useState(null);
  const [st,setSt]=useState({t:"Loading…",k:"load"}),[cfg,setCfg]=useState(cfgGet),[editing,setEditing]=useState(null),[toast,setToast]=useState("");
@@ -267,7 +280,7 @@ function App(){
  useEffect(()=>{document.documentElement.dataset.theme=theme||"light";try{localStorage.setItem("fueltheme",theme)}catch(e){}},[theme]);
  useEffect(()=>{document.title=conf.title},[conf.title]);
  const flash=t=>{setToast(t);clearTimeout(window.__t);window.__t=setTimeout(()=>setToast(""),2500)};
- const keep=r=>{setEntries(r.entries);if(r.docs){setDocs(r.docs);try{localStorage.setItem("fuel_docs",JSON.stringify(r.docs))}catch(e){}}if(r.config){setConf(r.config);try{localStorage.setItem("fuelconf",JSON.stringify(r.config))}catch(e){}}try{localStorage.setItem("fuel",JSON.stringify(r.entries))}catch(e){}};
+ const keep=r=>{setEntries(r.entries);if(r.docs){setDocs(r.docs);try{localStorage.setItem("fuel_docs",JSON.stringify(r.docs))}catch(e){}}if(r.config){const sc=sane(r.config);setConf(sc);try{localStorage.setItem("fuelconf",JSON.stringify(sc))}catch(e){}}try{localStorage.setItem("fuel",JSON.stringify(r.entries))}catch(e){}};
  const load=async(c=cfg)=>{if(!c.url||!c.pin){setSt({t:"Not connected",k:"err"});return}
   setSt({t:"Syncing…",k:"load"});try{keep(await api(c,"list"));setSt({t:"Synced with Google Sheet",k:"ok"})}catch(x){setSt({t:x==="bad_pin"?"Wrong PIN":"Offline – saved copy",k:"err"})}};
  useEffect(()=>{load()},[]);
@@ -299,5 +312,5 @@ function App(){
   <nav className="bottom">${[["home","📊","Overview"],["add","➕","Add"],["hist","🧾","History"],["garage","🚘","Garage"],["set","⚙️","Settings"]].map(([t,i,l])=>html`<button key=${t} className=${tab===t?"on":""} onClick=${()=>setTab(t)}><span>${i}</span>${l}</button>`)}</nav>
   ${docForm&&html`<${DocForm} init=${docForm} onSave=${saveDoc} onClose=${()=>setDocForm(null)}/>`}
   ${toast&&html`<div className="toast">${toast}</div>`}</div>`}
-ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${EB}><${App}/><//>`);
 </script></body></html>
