@@ -63,7 +63,9 @@ label{display:block;font-size:.8rem;font-weight:500;margin-bottom:6px}.fld{margi
 @media(min-width:900px){body{padding-bottom:0}.bottom{display:none}.toast{bottom:24px}.layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
  .col{display:flex;flex-direction:column}.col.l{position:sticky;top:72px}.sec{display:block!important}.sync{max-width:none}}
 @media(min-width:1100px){.grid4{grid-template-columns:repeat(4,1fr)}}
-.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.drow:last-child{border-bottom:none}.drow.past{opacity:.55}.vh{display:flex;align-items:center;gap:10px}.vh .av{background:var(--mut)}.lnk{word-break:break-all;font-size:.78rem;color:var(--mfg);background:var(--mut);padding:8px 10px;border-radius:8px;margin:8px 0}.tint{border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:600}</style></head><body>
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.drow:last-child{border-bottom:none}.drow.past{opacity:.55}.vh{display:flex;align-items:center;gap:10px}.vh .av{background:var(--mut)}.vst{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}.vst div{background:var(--mut);border-radius:9px;padding:8px 10px}.vst small{color:var(--mfg);font-size:.72rem;display:block}.vst b{font-size:.95rem}.sec-h{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}@media print{:root,:root[data-theme=dark]{--bg:#fff;--fg:#000;--card:#fff;--mut:#f4f4f5;--mfg:#555;--bd:#ddd}
+ body *{visibility:hidden}#report,#report *{visibility:visible}#report{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}.card{box-shadow:none;break-inside:avoid}}
+.lnk{word-break:break-all;font-size:.78rem;color:var(--mfg);background:var(--mut);padding:8px 10px;border-radius:8px;margin:8px 0}.tint{border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:600}</style></head><body>
 <div id="root" style="padding:16px">Loading…</div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -75,14 +77,14 @@ const html=htm.bind(React.createElement);
 const SCRIPT_URL="";
 const PAL=["#16a34a","#f59e0b","#3b82f6","#a855f7","#ec4899","#14b8a6","#ef4444","#84cc16"];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-let CFG={title:"Fuel Tracker",currency:"₹",locale:"en-IN",vehicles:[],fuels:[],sheetUrl:"",docTypes:["Insurance","PUC","Registration (RC)","Fitness","Road Tax","Permit","FASTag","Driving Licence","Other"],remindDays:30};
+let CFG={title:"Fuel Tracker",currency:"₹",locale:"en-IN",vehicles:[],fuels:[],sheetUrl:"",docTypes:["Insurance","PUC","Registration (RC)","Fitness","Road Tax","Permit","FASTag","Driving Licence","Other"],remindDays:30,expCats:["Service","Repair","Tyres","Battery","Toll / FASTag","Parking","Challan","Washing","Accessories","EMI","Other"],budget:0};
 const CFG0={...CFG};
 const S=x=>typeof x==="string"||typeof x==="number"?String(x):"";
 const A=x=>Array.isArray(x)?x:[];
 const sane=c=>{c=c||{};return{...CFG0,...c,title:S(c.title)||"Fuel Tracker",currency:S(c.currency)||"₹",locale:S(c.locale)||"en-IN",sheetUrl:S(c.sheetUrl),remindDays:+c.remindDays||30,
  vehicles:A(c.vehicles).map(v=>({name:S(v&&v.name),icon:S(v&&v.icon)||"🚘",fuels:A(v&&v.fuels).map(S).filter(Boolean),reg:S(v&&v.reg),model:S(v&&v.model)})).filter(v=>v.name),
  fuels:A(c.fuels).map(f=>({name:S(f&&f.name),unit:S(f&&f.unit)})).filter(f=>f.name),
- docTypes:(A(c.docTypes).length?A(c.docTypes):CFG0.docTypes).map(S).filter(Boolean)}};
+ docTypes:(A(c.docTypes).length?A(c.docTypes):CFG0.docTypes).map(S).filter(Boolean),expCats:(A(c.expCats).length?A(c.expCats):CFG0.expCats).map(S).filter(Boolean),budget:+c.budget||0}};
 class EB extends React.Component{constructor(p){super(p);this.state={e:null}}static getDerivedStateFromError(e){return{e}}
  render(){if(!this.state.e)return this.props.children;
   const reset=()=>{["fuelconf","fuel","fuel_docs"].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()};
@@ -99,11 +101,26 @@ const today=()=>new Date().toISOString().slice(0,10);
 const mLabel=k=>MN[+k.slice(5,7)-1]+" "+k.slice(0,4);
 const fmtD=d=>{const x=d.split("-");return (+x[2])+" "+MN[+x[1]-1]};
 const tint=c=>({background:c+"26",color:c});
-const clean=l=>l.map(x=>({...x,vehicle:String(x.vehicle||""),fuel:String(x.fuel||""),date:String(x.date||""),route:String(x.route||""),qty:+x.qty||+x.kg||0,price:+x.price||0,total:+x.total||0})).filter(e=>e.total>0&&e.date);
+const clean=l=>l.map(x=>({...x,vehicle:String(x.vehicle||""),fuel:String(x.fuel||""),date:String(x.date||""),route:String(x.route||""),qty:+x.qty||+x.kg||0,odo:+x.odo||0,price:+x.price||0,total:+x.total||0})).filter(e=>e.total>0&&e.date);
 const cleanDocs=l=>(l||[]).map(d=>({...d,vehicle:String(d.vehicle||""),type:String(d.type||""),number:String(d.number||""),provider:String(d.provider||""),start:String(d.start||""),expiry:String(d.expiry||""),cost:+d.cost||0,link:String(d.link||"")})).filter(d=>d.expiry);
+const cleanExp=l=>(l||[]).map(e=>({...e,vehicle:String(e.vehicle||""),date:String(e.date||""),category:String(e.category||"Other"),desc:String(e.desc||""),vendor:String(e.vendor||""),amount:+e.amount||0,odo:+e.odo||0})).filter(e=>e.amount>0&&e.date);
+const cleanSvc=l=>(l||[]).map(x=>({...x,vehicle:String(x.vehicle||""),item:String(x.item||""),everyKm:+x.everyKm||0,everyMonths:+x.everyMonths||0,last:String(x.last||""),lastOdo:+x.lastOdo||0})).filter(x=>x.item);
+const lc=(k,f)=>{try{return f(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return[]}};
 const dleft=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
 const dstat=n=>n<0?{t:"Expired "+(-n)+"d ago",c:"#ef4444"}:n===0?{t:"Expires today",c:"#ef4444"}:n<=15?{t:n+" days left",c:"#ef4444"}:n<=CFG.remindDays?{t:n+" days left",c:"#f59e0b"}:{t:"Valid · "+n+"d",c:"#16a34a"};
 const latestDocs=docs=>{const m={};docs.forEach(d=>{const k=d.vehicle+"|"+d.type;if(!m[k]||d.expiry>m[k].expiry)m[k]=d});return new Set(Object.values(m).map(d=>d.id))};
+const addMonths=(d,m)=>{const x=new Date(d+"T00:00:00");x.setMonth(x.getMonth()+m);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const svcDue=(s,odo)=>{const km=s.everyKm&&s.lastOdo&&odo?s.lastOdo+s.everyKm-odo:null,dy=s.everyMonths&&s.last?dleft(addMonths(s.last,s.everyMonths)):null,p=[];
+ if(km!==null)p.push(km<=0?num(-km)+" km overdue":num(km)+" km");if(dy!==null)p.push(dy<0?(-dy)+" d overdue":dy+" d");
+ const bad=(km!==null&&km<=0)||(dy!==null&&dy<0),soon=(km!==null&&km<=500)||(dy!==null&&dy<=CFG.remindDays);
+ return{t:p.length?p.join(" · "):"Set last done",c:bad?"#ef4444":soon?"#f59e0b":"#16a34a"}};
+const vStats=(v,entries,exps,svc,docs)=>{
+ const fs=entries.filter(e=>e.vehicle===v&&e.odo>0).sort((a,b)=>a.odo-b.odo),mil={};let km=0,cost=0;
+ const odos=[...fs.map(e=>e.odo),...exps.filter(e=>e.vehicle===v).map(e=>e.odo),...svc.filter(x=>x.vehicle===v).map(x=>x.lastOdo)].filter(x=>x>0);
+ fs.forEach((e,i)=>{if(!i)return;const p=fs[i-1],d=e.odo-p.odo;if(d>0&&e.qty>0&&p.fuel===e.fuel){const m=mil[e.fuel]=mil[e.fuel]||{km:0,q:0};m.km+=d;m.q+=e.qty}});
+ if(fs.length>1){km=fs[fs.length-1].odo-fs[0].odo;cost=fs.slice(1).reduce((s,e)=>s+e.total,0)}
+ const life=entries.filter(e=>e.vehicle===v).reduce((s,e)=>s+e.total,0)+exps.filter(e=>e.vehicle===v).reduce((s,e)=>s+e.amount,0)+docs.filter(d=>d.vehicle===v).reduce((s,d)=>s+d.cost,0);
+ return{odo:odos.length?Math.max(...odos):0,mil,cpk:km>0?cost/km:0,life}};
 const toUrl=s=>/^https?:/.test(s)?s:"https://script.google.com/macros/s/"+s+"/exec";
 const cfgGet=()=>{let c={};try{c=JSON.parse(localStorage.getItem("fuelcfg")||"{}")}catch(e){}
  const q=new URLSearchParams(location.search).get("s");const url=SCRIPT_URL||(q?toUrl(q):c.url||"");
@@ -112,7 +129,7 @@ const cfgGet=()=>{let c={};try{c=JSON.parse(localStorage.getItem("fuelcfg")||"{}
 async function api(c,action,entry){
  if(!c.url)throw "no_cfg";
  const r=action==="list"?await fetch(c.url+"?pin="+encodeURIComponent(c.pin||"")):await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:c.pin,action,entry})});
- const j=await r.json();if(j.error)throw j.error;return{entries:clean(j.entries),config:j.config,docs:j.docs?cleanDocs(j.docs):null}}
+ const j=await r.json();if(j.error)throw j.error;return{entries:clean(j.entries),config:j.config,docs:j.docs?cleanDocs(j.docs):null,exps:j.exps?cleanExp(j.exps):null,svc:j.svc?cleanSvc(j.svc):null}}
 const Seg=({opts,val,on,lab})=>html`<div className="seg">${opts.map(o=>html`<button key=${o} className=${val===o?"on":""} onClick=${()=>on(o)}>${lab?lab(o):o}</button>`)}</div>`;
 const Pick=p=>p.opts.length>8?html`<select className="inp" value=${p.val} onChange=${e=>p.on(e.target.value)}>${p.opts.map(o=>html`<option key=${o} value=${o}>${p.lab?p.lab(o):o}</option>`)}</select>`:html`<${Seg} ...${p}/>`;
 const vlab=v=>v==="All"?"All":vInfo(v).icon+" "+v;
@@ -140,8 +157,109 @@ function DocForm({init,onSave,onClose}){
   ${err&&html`<div className="err">${err}</div>`}
   <div className="df"><button className="btn outline" onClick=${onClose}>Cancel</button><button className="btn" onClick=${go}>Save</button></div></div></div>`}
 
-function Garage({docs,onAdd,onEdit,onDelete}){
- const [past,setPast]=useState(false),[sel,setSel]=useState(null),[del,setDel]=useState(null);
+function Reports({entries,exps,docs}){
+ const years=useMemo(()=>{const y=new Set([today().slice(0,4)]);entries.forEach(e=>y.add(e.date.slice(0,4)));exps.forEach(e=>y.add(e.date.slice(0,4)));docs.forEach(d=>y.add((d.start||d.expiry).slice(0,4)));return [...y].sort().reverse()},[entries,exps,docs]);
+ const [yr,setYr]=useState(years[0]),[veh,setVeh]=useState("All");
+ const agg=y=>{const ok=v=>veh==="All"||v===veh,m=Array.from({length:12},()=>({f:0,x:0,d:0})),cat={},bv={};
+  const V=v=>bv[v]=bv[v]||{f:0,x:0,d:0,o:[]},add=(k,a)=>{cat[k]=(cat[k]||0)+a};
+  entries.forEach(e=>{if(e.date.slice(0,4)!==y||!ok(e.vehicle))return;m[+e.date.slice(5,7)-1].f+=e.total;add("⛽ "+e.fuel,e.total);V(e.vehicle).f+=e.total;if(e.odo)V(e.vehicle).o.push(e.odo)});
+  exps.forEach(e=>{if(e.date.slice(0,4)!==y||!ok(e.vehicle))return;m[+e.date.slice(5,7)-1].x+=e.amount;add(e.category,e.amount);V(e.vehicle).x+=e.amount;if(e.odo)V(e.vehicle).o.push(e.odo)});
+  docs.forEach(d=>{const dt=d.start||d.expiry;if(dt.slice(0,4)!==y||!ok(d.vehicle)||!d.cost)return;m[+dt.slice(5,7)-1].d+=d.cost;add("📄 "+d.type,d.cost);V(d.vehicle).d+=d.cost});
+  let km=0;Object.values(bv).forEach(v=>{if(v.o.length>1)km+=Math.max(...v.o)-Math.min(...v.o)});
+  const F=m.reduce((s,a)=>s+a.f,0),X=m.reduce((s,a)=>s+a.x,0),D=m.reduce((s,a)=>s+a.d,0);return{m,cat,bv,km,F,X,D,T:F+X+D}};
+ const A=useMemo(()=>agg(yr),[yr,veh,entries,exps,docs]),P=useMemo(()=>agg(String(+yr-1)),[yr,veh,entries,exps,docs]);
+ const delta=P.T?Math.round((A.T-P.T)/P.T*100):null,max=Math.max(1,...A.m.map(a=>a.f+a.x+a.d)),cats=Object.entries(A.cat).sort((a,b)=>b[1]-a[1]);
+ const nm=yr===today().slice(0,4)?+today().slice(5,7):12;
+ const csv=()=>{const rows=[["Month","Fuel","Other expenses","Documents","Total"],...A.m.map((a,i)=>[MN[i]+" "+yr,a.f,a.x,a.d,a.f+a.x+a.d]),["Total",A.F,A.X,A.D,A.T]];
+  const t=rows.map(r=>r.join(",")).join("\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="vehicle-report-"+yr+".csv";a.click()};
+ const S=(l,v,sub)=>html`<div className="card stat"><small>${l}</small><b>${v}</b>${sub}</div>`,sb=t=>html`<span className="sb">${t}</span>`;
+ return html`<div id="report">
+  <div className="card"><div className="ch"><h2>Vehicle expense report · ${yr}</h2><p>${CFG.title} · ${veh==="All"?"All vehicles":veh}</p></div><div className="cc noprint">
+   <div className="two"><div className="fld"><label>Year</label><select className="inp" value=${yr} onChange=${e=>setYr(e.target.value)}>${years.map(y=>html`<option key=${y}>${y}</option>`)}</select></div>
+    <div className="fld"><label>Vehicle</label><${Pick} opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${vlab}/></div></div>
+   <div className="two"><button className="btn outline" onClick=${csv}>⬇ CSV</button><button className="btn" onClick=${()=>window.print()}>🖨 Print / PDF</button></div></div></div>
+  <div className="grid4">
+   ${S("Total cost",money(A.T),delta===null?sb("No data for "+(+yr-1)):html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#16a34a")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs ${+yr-1}</span>`)}
+   ${S("Fuel",money(A.F),sb(A.T?Math.round(A.F/A.T*100)+"% of total":"—"))}
+   ${S("Other expenses",money(A.X),sb(A.T?Math.round(A.X/A.T*100)+"% of total":"—"))}
+   ${S("Documents",money(A.D),sb("Insurance, PUC, etc."))}
+   ${S("Distance",A.km?num(A.km)+" km":"—",sb("From odometer readings"))}
+   ${S("Cost / km",A.km?money(A.T/A.km):"—",sb("All costs included"))}
+   ${S("Avg / month",money(A.T/nm),sb(nm+" months"))}
+   ${S("Fill-ups",entries.filter(e=>e.date.slice(0,4)===yr&&(veh==="All"||e.vehicle===veh)).length,sb("In "+yr))}</div>
+  <div className="card"><div className="ch"><h2>Month by month</h2><p>${yr}</p></div><div className="cc">
+   <div className="chart">${A.m.map((a,i)=>{const t=a.f+a.x+a.d;return html`<div className="bc" key=${i} title=${MN[i]+": "+money(t)}><em>${t?short(t):""}</em>
+    <div className="st" style=${{height:Math.max(2,t/max*120)+"px"}}><div style=${{flex:a.f,background:PAL[0]}}></div><div style=${{flex:a.x,background:"#3b82f6"}}></div><div style=${{flex:a.d,background:"#a855f7"}}></div></div><em>${MN[i]}</em></div>`})}</div>
+   <div className="leg"><span><i style=${{background:PAL[0]}}></i>Fuel</span><span><i style=${{background:"#3b82f6"}}></i>Other</span><span><i style=${{background:"#a855f7"}}></i>Documents</span></div></div></div>
+  <div className="card"><div className="ch"><h2>Where the money goes</h2><p>By category</p></div><div className="cc">
+   ${!cats.length&&html`<div className="sb">No data for ${yr}.</div>`}
+   ${cats.map(([k,v])=>html`<div className="vr" key=${k}><div><span>${k}</span><b>${money(v)} · ${Math.round(v/A.T*100)}%</b></div><div className="pb"><i style=${{width:v/A.T*100+"%"}}></i></div></div>`)}</div></div>
+  ${veh==="All"&&Object.keys(A.bv).length>0&&html`<div className="card"><div className="ch"><h2>By vehicle</h2><p>Total ownership cost in ${yr}</p></div><div className="cc">
+   ${Object.keys(A.bv).map(n=>{const v=A.bv[n],t=v.f+v.x+v.d,km=v.o.length>1?Math.max(...v.o)-Math.min(...v.o):0;return html`<div className="drow" key=${n}><div className="mn"><b>${vInfo(n).icon} ${n}</b>
+    <div className="sb">Fuel ${money(v.f)} · Other ${money(v.x)} · Docs ${money(v.d)}${km?" · "+num(km)+" km · "+money(t/km)+"/km":""}</div></div><b>${money(t)}</b></div>`})}</div></div>`}</div>`}
+
+function ExpForm({editing,onSubmit,onCancel}){
+ const blank=()=>({vehicle:CFG.vehicles[0]?CFG.vehicles[0].name:"",date:today(),category:CFG.expCats[0]||"Other",desc:"",amount:"",odo:"",vendor:""});
+ const [f,setF]=useState(blank),[err,setErr]=useState("");
+ useEffect(()=>{setErr("");setF(editing?{vehicle:editing.vehicle,date:editing.date,category:editing.category,desc:editing.desc,amount:editing.amount,odo:editing.odo||"",vendor:editing.vendor}:blank())},[editing,CFG.vehicles.length]);
+ const set=(k,v)=>setF(p=>({...p,[k]:v})),cats=CFG.expCats.includes(f.category)?CFG.expCats:[...CFG.expCats,f.category];
+ const go=()=>{if(!f.vehicle){setErr("Add a vehicle in your Google Sheet first.");return}if(!(+f.amount>0)){setErr("Enter the amount.");return}
+  onSubmit({vehicle:f.vehicle,date:f.date||today(),category:f.category,desc:f.desc.trim(),amount:+f.amount,odo:+f.odo||0,vendor:f.vendor.trim()});setF(blank());setErr("")};
+ const I=(l,k,t,o)=>html`<div className=${"fld"+(o?" o":"")}><label>${l}</label><input className="inp" type=${t||"text"} inputMode=${t==="number"?"decimal":undefined} value=${f[k]} onChange=${e=>set(k,e.target.value)}/></div>`;
+ return html`<div className="card"><div className="ch"><h2>${editing?"Edit expense":"Add expense"}</h2><p>Service, repairs, tolls, parking, challans and more.</p></div><div className="cc">
+  <div className="fld"><label>Vehicle</label><${Pick} opts=${CFG.vehicles.map(v=>v.name)} val=${f.vehicle} on=${v=>set("vehicle",v)} lab=${vlab}/></div>
+  <div className="two">${I("Date","date","date")}<div className="fld"><label>Category</label><select className="inp" value=${f.category} onChange=${e=>set("category",e.target.value)}>${cats.map(c=>html`<option key=${c}>${c}</option>`)}</select></div></div>
+  ${I("Description","desc","text",1)}
+  <div className="two">${I("Amount ("+CFG.currency+")","amount","number")}${I("Odometer (km)","odo","number",1)}</div>
+  ${I("Vendor / workshop","vendor","text",1)}
+  ${err&&html`<div className="err">${err}</div>`}
+  <button className="btn w" onClick=${go}>${editing?"Update expense":"Save expense"}</button>
+  ${editing&&html`<button className="btn outline w" style=${{marginTop:8}} onClick=${onCancel}>Cancel</button>`}</div></div>`}
+
+function ExpHistory({exps,onEdit,onDelete}){
+ const [q,setQ]=useState(""),[veh,setVeh]=useState("All"),[sel,setSel]=useState(null),[del,setDel]=useState(null);
+ const list=useMemo(()=>{const s=q.trim().toLowerCase();return exps.filter(e=>(veh==="All"||e.vehicle===veh)&&(!s||(e.category+" "+e.desc+" "+e.vendor+" "+e.vehicle+" "+e.date).toLowerCase().includes(s))).sort((a,b)=>a.date<b.date?1:-1)},[exps,q,veh]);
+ let last="";
+ return html`<div>
+  <div className="tools"><input className="inp" type="search" placeholder="Search category, vendor, date…" value=${q} onChange=${e=>setQ(e.target.value)}/>
+   <${Pick} opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${vlab}/></div>
+  <div className="sum"><span>${list.length} ${list.length===1?"expense":"expenses"}</span><b>${money(list.reduce((s,e)=>s+e.amount,0))}</b></div>
+  ${!list.length&&html`<div className="empty">No expenses yet. Add one from the Add tab.</div>`}
+  ${list.map(e=>{const k=e.date.slice(0,7),h=k!==last;last=k;return html`<div key=${e.id}>
+   ${h&&html`<div className="gh" style=${{cursor:"default"}}><div className="mn"><b>${mLabel(k)}</b></div><b className="amt">${money(list.filter(x=>x.date.slice(0,7)===k).reduce((s,x)=>s+x.amount,0))}</b></div>`}
+   <div className=${"it"+(sel===e.id?" sel":"")} onClick=${()=>setSel(sel===e.id?null:e.id)}>
+    <div className="av">${vInfo(e.vehicle).icon}</div>
+    <div className="mn"><b>${e.category}${e.desc?" · "+e.desc:""}</b><div className="sb">${fmtD(e.date)} · ${e.vehicle}${e.vendor?" · "+e.vendor:""}${e.odo?" · "+num(e.odo)+" km":""}</div></div>
+    <span className="amt">${money(e.amount)}</span></div>
+   ${sel===e.id&&html`<div className="acts"><button className="btn outline sm" onClick=${()=>onEdit(e)}>✏️ Edit</button><button className="btn outline sm" onClick=${()=>setDel(e)}>🗑 Delete</button></div>`}</div>`})}
+  ${del&&html`<div className="ov" onClick=${()=>setDel(null)}><div className="dlg" onClick=${e=>e.stopPropagation()}><h3>Delete this expense?</h3>
+   <p>${fmtD(del.date)} · ${del.category} · ${money(del.amount)}. This also removes it from your Google Sheet.</p>
+   <div className="df"><button className="btn outline" onClick=${()=>setDel(null)}>Cancel</button><button className="btn des" onClick=${()=>{onDelete(del);setDel(null);setSel(null)}}>Delete</button></div></div></div>`}</div>`}
+
+function SvcForm({init,onSave,onClose}){
+ const [f,setF]=useState(()=>({vehicle:CFG.vehicles[0]?CFG.vehicles[0].name:"",item:"",everyKm:"",everyMonths:"",last:"",lastOdo:"",...init})),[err,setErr]=useState("");
+ const set=(k,v)=>setF(p=>({...p,[k]:v}));
+ const go=()=>{if(!f.item.trim()){setErr("Enter the service item, e.g. Oil change.");return}if(!(+f.everyKm>0||+f.everyMonths>0)){setErr("Set an interval in km, months or both.");return}onSave({...f,item:f.item.trim(),everyKm:+f.everyKm||0,everyMonths:+f.everyMonths||0,lastOdo:+f.lastOdo||0})};
+ const I=(l,k,t,ph)=>html`<div className="fld"><label>${l}</label><input className="inp" type=${t||"text"} placeholder=${ph||""} list=${k==="item"?"svcitems":undefined} value=${f[k]} onChange=${e=>set(k,e.target.value)}/></div>`;
+ return html`<div className="ov" onClick=${onClose}><div className="dlg" style=${{maxWidth:440,maxHeight:"90vh",overflow:"auto"}} onClick=${e=>e.stopPropagation()}>
+  <h3 style=${{marginBottom:12}}>${f.id?"Edit service item":"Add service item"}</h3>
+  <div className="fld"><label>Vehicle</label><${Pick} opts=${CFG.vehicles.map(v=>v.name)} val=${f.vehicle} on=${v=>set("vehicle",v)} lab=${vlab}/></div>
+  ${I("Item","item","text","Oil change")}<datalist id="svcitems">${["Oil change","General service","Tyre rotation","Brake pads","Battery","Air filter","Coolant","Chain / lube"].map(x=>html`<option key=${x} value=${x}></option>`)}</datalist>
+  <div className="two">${I("Every (km)","everyKm","number","10000")}${I("Every (months)","everyMonths","number","12")}</div>
+  <div className="two">${I("Last done on","last","date")}${I("Odometer then (km)","lastOdo","number")}</div>
+  ${err&&html`<div className="err">${err}</div>`}
+  <div className="df"><button className="btn outline" onClick=${onClose}>Cancel</button><button className="btn" onClick=${go}>Save</button></div></div></div>`}
+
+function SvcDone({init,onSave,onClose}){
+ const [f,setF]=useState({date:today(),odo:init.odo||"",cost:""});const set=(k,v)=>setF(p=>({...p,[k]:v}));
+ return html`<div className="ov" onClick=${onClose}><div className="dlg" onClick=${e=>e.stopPropagation()}><h3 style=${{marginBottom:12}}>Mark done · ${init.s.item}</h3>
+  <div className="fld"><label>Date</label><input className="inp" type="date" value=${f.date} onChange=${e=>set("date",e.target.value)}/></div>
+  <div className="fld"><label>Odometer (km)</label><input className="inp" type="number" value=${f.odo} onChange=${e=>set("odo",e.target.value)}/></div>
+  <div className="fld o"><label>Cost (${CFG.currency}) – added to expenses</label><input className="inp" type="number" value=${f.cost} onChange=${e=>set("cost",e.target.value)}/></div>
+  <div className="df"><button className="btn outline" onClick=${onClose}>Cancel</button><button className="btn" onClick=${()=>onSave({s:init.s,...f})}>Save</button></div></div></div>`}
+
+function Garage({docs,onAdd,onEdit,onDelete,entries,exps,svc,onSvcAdd,onSvcEdit,onSvcDel,onSvcDone}){
+ const [past,setPast]=useState(false),[sel,setSel]=useState(null),[del,setDel]=useState(null),[selS,setSelS]=useState(null);
  const cur=useMemo(()=>latestDocs(docs),[docs]);
  return html`<div>
   <div className="card"><div className="ch"><h2>Garage</h2><p>Vehicles, documents and expiry dates. Edit vehicle details in the Vehicles tab of your sheet.</p></div><div className="cc">
@@ -150,6 +268,15 @@ function Garage({docs,onAdd,onEdit,onDelete}){
   ${!CFG.vehicles.length&&html`<div className="empty">Add vehicles in the Vehicles tab of your sheet, then refresh.</div>`}
   ${CFG.vehicles.map(v=>{const list=docs.filter(d=>d.vehicle===v.name&&(past||cur.has(d.id))).sort((a,b)=>a.type<b.type?-1:a.type>b.type?1:(a.expiry<b.expiry?1:-1));
    return html`<div className="card" key=${v.name}><div className="ch"><div className="vh"><div className="av">${v.icon}</div><div><h2>${v.name}</h2><p>${[v.reg,v.model].filter(Boolean).join(" · ")||"No registration added"}</p></div></div></div><div className="cc">
+    ${(()=>{const st=vStats(v.name,entries,exps,svc,docs),sv=svc.filter(x=>x.vehicle===v.name);return html`<div>
+     <div className="vst">${[["Odometer",st.odo?num(st.odo)+" km":"—"],...Object.keys(st.mil).map(f=>["Mileage · "+f,num(st.mil[f].km/st.mil[f].q)+" km/"+(unitOf(f)||"unit")]),["Fuel cost / km",st.cpk?money(st.cpk):"—"],["Lifetime cost",money(st.life)]].map(([l,x])=>html`<div key=${l}><small>${l}</small><b>${x}</b></div>`)}</div>
+     <div className="sec-h"><b>Service schedule</b><button className="btn outline sm" onClick=${()=>onSvcAdd({vehicle:v.name})}>+ Add</button></div>
+     ${!sv.length&&html`<div className="sb">No service items yet. Add oil change, general service, tyres…</div>`}
+     ${sv.map(x=>{const d=svcDue(x,st.odo);return html`<div key=${x.id}><div className="drow" style=${{cursor:"pointer"}} onClick=${()=>setSelS(selS===x.id?null:x.id)}>
+       <div className="mn"><b>${x.item}</b><div className="sb">${[x.everyKm?"every "+num(x.everyKm)+" km":"",x.everyMonths?"every "+x.everyMonths+" mo":""].filter(Boolean).join(" / ")}${x.last?" · last "+fmtD(x.last):""}</div></div>
+       <span className="tint" style=${tint(d.c)}>${d.t}</span></div>
+      ${selS===x.id&&html`<div className="acts" style=${{paddingLeft:0}}><button className="btn outline sm" onClick=${()=>onSvcDone(x,st.odo)}>✅ Done</button><button className="btn outline sm" onClick=${()=>onSvcEdit(x)}>✏️ Edit</button><button className="btn outline sm" onClick=${()=>{if(confirm("Delete this service item?"))onSvcDel(x)}}>🗑 Delete</button></div>`}</div>`})}
+     <div className="sec-h"><b>Documents</b></div></div>`})()}
     ${!list.length&&html`<div className="sb">No documents added yet.</div>`}
     ${list.map(d=>{const c=cur.has(d.id),s=dstat(dleft(d.expiry));return html`<div key=${d.id}>
      <div className=${"drow"+(c?"":" past")} style=${{cursor:"pointer"}} onClick=${()=>setSel(sel===d.id?null:d.id)}>
@@ -164,25 +291,29 @@ function Garage({docs,onAdd,onEdit,onDelete}){
    <p>${del.vehicle} · ${del.type} · expires ${del.expiry}. This also removes it from your Google Sheet.</p>
    <div className="df"><button className="btn outline" onClick=${()=>setDel(null)}>Cancel</button><button className="btn des" onClick=${()=>{onDelete(del);setDel(null);setSel(null)}}>Delete</button></div></div></div>`}</div>`}
 
-function Dash({entries,docs}){
+function Dash({entries,docs,exps}){
  const cur=today().slice(0,7);
+ const X=useMemo(()=>{const by={},cat={};exps.forEach(e=>{const k=e.date.slice(0,7);by[k]=(by[k]||0)+e.amount;if(k===cur)cat[e.category]=(cat[e.category]||0)+e.amount});return{by,cat}},[exps]);
  const D=useMemo(()=>{const by={},fu={},vt={};let all=0;
   entries.forEach(e=>{const k=e.date.slice(0,7);const b=by[k]=by[k]||{t:0,n:0,f:{}};b.t+=e.total;b.n++;b.f[e.fuel]=(b.f[e.fuel]||0)+e.total;all+=e.total;
    if(k===cur){const x=fu[e.fuel]=fu[e.fuel]||{a:0,q:0};x.a+=e.total;x.q+=e.qty;vt[e.vehicle]=(vt[e.vehicle]||0)+e.total}});
   let [y,m]=cur.split("-").map(Number);const ks=[];for(let i=0;i<6;i++){ks.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(m===0){m=12;y--}}
   return{by,fu,vt,ks,all}},[entries]);
- const cm=D.by[cur]||{t:0,n:0,f:{}},pm=D.by[D.ks[4]]||{t:0,n:0},delta=pm.t?Math.round((cm.t-pm.t)/pm.t*100):null;
+ const cm=D.by[cur]||{t:0,n:0,f:{}},pm=D.by[D.ks[4]]||{t:0,n:0},exT=X.by[cur]||0,tot=cm.t+exT,ptot=pm.t+(X.by[D.ks[4]]||0),delta=ptot?Math.round((tot-ptot)/ptot*100):null;
  const max=Math.max(1,...D.ks.map(k=>D.by[k]?D.by[k].t:0));
  const used=CFG.fuels.map(f=>f.name).concat(Object.keys(D.by).flatMap(k=>Object.keys(D.by[k].f))).filter((f,i,a)=>a.indexOf(f)===i&&Object.values(D.by).some(b=>b.f[f]));
  const S=(l,v,sub)=>html`<div className="card stat"><small>${l}</small><b>${v}</b>${sub}</div>`;
  const bar=(k,lab,a,sub,col,pct)=>html`<div className="vr" key=${k}><div><span>${lab}</span><b>${money(a)}</b></div><div className="pb"><i style=${{width:pct+"%",background:col}}></i></div>${sub&&html`<div className="sb">${sub}</div>`}</div>`;
  return html`<div>
   <${Expiry} docs=${docs}/>
+  ${CFG.budget>0&&html`<div className="card"><div className="ch"><h2>Monthly budget</h2><p>${mLabel(cur)} · fuel + other expenses</p></div><div className="cc">
+   <div className="vr"><div><span>${money(tot)} of ${money(CFG.budget)}</span><b style=${{color:tot>CFG.budget?"#ef4444":"inherit"}}>${tot>CFG.budget?"Over by "+money(tot-CFG.budget):money(CFG.budget-tot)+" left"}</b></div>
+   <div className="pb"><i style=${{width:Math.min(100,tot/CFG.budget*100)+"%",background:tot>=CFG.budget?"#ef4444":tot>=CFG.budget*.8?"#f59e0b":"#16a34a"}}></i></div></div></div></div>`}
   <div className="grid4">
-   ${S("This month · "+mLabel(cur),money(cm.t),delta===null?html`<span className="sb">No data last month</span>`:html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#16a34a")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs last month</span>`)}
-   ${S("Fill-ups",cm.n,html`<span className="sb">${cm.n?"Avg "+money(cm.t/cm.n)+" each":"—"}</span>`)}
-   ${S("Last month",money(pm.t),html`<span className="sb">${pm.n||0} fill-ups</span>`)}
-   ${S("All time",money(D.all),html`<span className="sb">${entries.length} entries</span>`)}
+   ${S("Total · "+mLabel(cur),money(tot),delta===null?html`<span className="sb">Fuel + other expenses</span>`:html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#16a34a")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs last month</span>`)}
+   ${S("Fuel",money(cm.t),html`<span className="sb">${cm.n} fill-ups${cm.n?" · avg "+money(cm.t/cm.n):""}</span>`)}
+   ${S("Other expenses",money(exT),html`<span className="sb">${Object.keys(X.cat).length} categories</span>`)}
+   ${S("Last month",money(ptot),html`<span className="sb">Fuel + other</span>`)}
   </div>
   <div className="card"><div className="ch"><h2>Monthly expense</h2><p>Last 6 months</p></div><div className="cc">
    <div className="chart">${D.ks.map(k=>{const b=D.by[k]||{t:0,f:{}};return html`<div className="bc" key=${k} title=${mLabel(k)+": "+money(b.t)}>
@@ -192,19 +323,20 @@ function Dash({entries,docs}){
    ${!Object.keys(D.fu).length&&html`<div className="sb">No fill-ups this month.</div>`}
    ${Object.keys(D.fu).map(f=>bar(f,f,D.fu[f].a,D.fu[f].q?num(D.fu[f].q)+" "+unitOf(f):"",fcol(f),cm.t?D.fu[f].a/cm.t*100:0))}</div></div>
   <div className="card"><div className="ch"><h2>By vehicle</h2><p>${mLabel(cur)}</p></div><div className="cc">
-   ${CFG.vehicles.map(v=>bar(v.name,v.icon+" "+v.name,D.vt[v.name]||0,"","var(--pri)",cm.t?(D.vt[v.name]||0)/cm.t*100:0))}</div></div></div>`}
+   ${CFG.vehicles.map(v=>bar(v.name,v.icon+" "+v.name,D.vt[v.name]||0,"","var(--pri)",cm.t?(D.vt[v.name]||0)/cm.t*100:0))}</div></div>
+  <div className="card"><div className="ch"><h2>Other expenses</h2><p>${mLabel(cur)}</p></div><div className="cc">${!Object.keys(X.cat).length&&html`<div className="sb">No other expenses this month.</div>`}${Object.keys(X.cat).map(c=>bar(c,c,X.cat[c],"","var(--pri)",exT?X.cat[c]/exT*100:0))}</div></div></div>`}
 
 function Form({entries,editing,onSubmit,onCancel}){
- const blank=()=>{const v=CFG.vehicles[0];return{veh:v?v.name:"",fuel:v&&v.fuels[0]||"",date:today(),route:"",qty:"",price:"",total:""}};
+ const blank=()=>{const v=CFG.vehicles[0];return{veh:v?v.name:"",fuel:v&&v.fuels[0]||"",date:today(),route:"",qty:"",price:"",total:"",odo:""}};
  const [f,setF]=useState(blank),[err,setErr]=useState("");
- useEffect(()=>{setErr("");setF(editing?{veh:editing.vehicle,fuel:editing.fuel,date:editing.date,route:editing.route,qty:editing.qty||"",price:editing.price||"",total:editing.total}:blank())},[editing,CFG.vehicles.length]);
+ useEffect(()=>{setErr("");setF(editing?{veh:editing.vehicle,fuel:editing.fuel,date:editing.date,route:editing.route,qty:editing.qty||"",price:editing.price||"",total:editing.total,odo:editing.odo||""}:blank())},[editing,CFG.vehicles.length]);
  const routes=useMemo(()=>{const c={};entries.forEach(e=>{if(e.route)c[e.route]=(c[e.route]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])},[entries]);
  const set=(k,v)=>setF(p=>{const n={...p,[k]:v};if((k==="qty"||k==="price")&&+n.qty&&+n.price)n.total=(n.qty*n.price).toFixed(2);return n});
  const fuels=vInfo(f.veh).fuels,unit=unitOf(f.fuel);
  const pick=v=>setF(p=>{const fs=vInfo(v).fuels;return{...p,veh:v,fuel:fs.includes(p.fuel)?p.fuel:fs[0]||""}});
  const submit=()=>{const total=+f.total;if(!f.veh){setErr("Add a vehicle in your Google Sheet first.");return}if(!total){setErr("Enter the total amount (or quantity and price).");return}
   const e={vehicle:f.veh,date:f.date||today(),fuel:f.fuel,route:f.route.trim(),total};
-  const q=+f.qty,p=+f.price;if(q)e.qty=q;if(p)e.price=p;else if(q)e.price=+(total/q).toFixed(2);
+  if(+f.odo)e.odo=+f.odo;const q=+f.qty,p=+f.price;if(q)e.qty=q;if(p)e.price=p;else if(q)e.price=+(total/q).toFixed(2);
   onSubmit(e);setF(blank());setErr("")};
  return html`<div className="card" id="form"><div className="ch"><h2>${editing?"Edit fill-up":"Add fill-up"}</h2><p>${editing?"Update the details and save.":"Log a fuel purchase."}</p></div><div className="cc">
   <div className="fld"><label>Vehicle</label><${Pick} opts=${CFG.vehicles.map(v=>v.name)} val=${f.veh} on=${pick} lab=${vlab}/></div>
@@ -215,12 +347,14 @@ function Form({entries,editing,onSubmit,onCancel}){
    <div className="chips">${routes.slice(0,6).map(r=>html`<button key=${r} className=${"btn sm "+(f.route===r?"":"outline")} onClick=${()=>set("route",r)}>${r}</button>`)}</div></div>
   <div className="two"><div className="fld o"><label>Quantity${unit?" ("+unit+")":""}</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.qty} onChange=${e=>set("qty",e.target.value)}/></div>
    <div className="fld o"><label>Price${unit?" per "+unit:""}</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.price} onChange=${e=>set("price",e.target.value)}/></div></div>
+  <div className="fld o"><label>Odometer (km)</label><input className="inp" type="number" inputMode="numeric" value=${f.odo} onChange=${e=>set("odo",e.target.value)}/></div>
   <div className="fld"><label>Total amount (${CFG.currency})</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.total} onChange=${e=>set("total",e.target.value)}/></div>
   ${err&&html`<div className="err">${err}</div>`}
   <button className="btn w" onClick=${submit}>${editing?"Update entry":"Save fill-up"}</button>
   ${editing&&html`<button className="btn outline w" style=${{marginTop:8}} onClick=${onCancel}>Cancel</button>`}</div></div>`}
 
-function History({entries,onEdit,onDelete}){
+function History({entries,onEdit,onDelete,exps,onEditExp,onDelExp}){
+ const [view,setView]=useState("Fuel");
  const [q,setQ]=useState(""),[veh,setVeh]=useState("All"),[fuel,setFuel]=useState("All"),[sort,setSort]=useState("Newest");
  const [open,setOpen]=useState(()=>new Set([today().slice(0,7)])),[sel,setSel]=useState(null),[del,setDel]=useState(null);
  const list=useMemo(()=>{const s=q.trim().toLowerCase();
@@ -228,9 +362,11 @@ function History({entries,onEdit,onDelete}){
    .sort((a,b)=>sort==="Highest"?b.total-a.total:sort==="Oldest"?(a.date<b.date?-1:1):(a.date<b.date?1:-1))},[entries,q,veh,fuel,sort]);
  const groups=useMemo(()=>{const m={};list.forEach(e=>{const k=e.date.slice(0,7);const g=m[k]=m[k]||{k,t:0,f:{},items:[]};g.t+=e.total;g.f[e.fuel]=(g.f[e.fuel]||0)+e.total;g.items.push(e)});
   return Object.values(m).sort((a,b)=>sort==="Oldest"?(a.k<b.k?-1:1):(a.k<b.k?1:-1))},[list,sort]);
+ const Top=html`<div className="fld"><${Seg} opts=${["Fuel","Expenses"]} val=${view} on=${setView}/></div>`;
+ if(view==="Expenses")return html`<div className="card"><div className="ch"><h2>History</h2><p>Tap an entry to edit or delete it.</p></div><div className="cc">${Top}<${ExpHistory} exps=${exps} onEdit=${onEditExp} onDelete=${onDelExp}/></div></div>`;
  const filtered=q||veh!=="All"||fuel!=="All";
  const toggle=k=>setOpen(s=>{const n=new Set(s);n.has(k)?n.delete(k):n.add(k);return n});
- return html`<div className="card"><div className="ch"><h2>History</h2><p>Tap an entry to edit or delete it.</p></div><div className="cc">
+ return html`<div className="card"><div className="ch"><h2>History</h2><p>Tap an entry to edit or delete it.</p></div><div className="cc">${Top}
   <div className="tools"><input className="inp" type="search" placeholder="Search trip, vehicle, date…" value=${q} onChange=${e=>setQ(e.target.value)}/>
    <${Pick} opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${vlab}/>
    <${Pick} opts=${["All",...CFG.fuels.map(f=>f.name)]} val=${fuel} on=${setFuel}/>
@@ -274,13 +410,14 @@ function App(){
  const [conf,setConf]=useState(()=>{try{return sane(JSON.parse(localStorage.getItem("fuelconf")))}catch(e){return CFG}});
  CFG=conf;
  const [docs,setDocs]=useState(()=>{try{return cleanDocs(JSON.parse(localStorage.getItem("fuel_docs")||"[]"))}catch(e){return[]}}),[docForm,setDocForm]=useState(null);
+ const [exps,setExps]=useState(()=>lc("fuel_exps",cleanExp)),[svc,setSvc]=useState(()=>lc("fuel_svc",cleanSvc)),[editExp,setEditExp]=useState(null),[kind,setKind]=useState("Fuel"),[svcForm,setSvcForm]=useState(null),[svcDone,setSvcDone]=useState(null),[hv,setHv]=useState("Overview");
  const [st,setSt]=useState({t:"Loading…",k:"load"}),[cfg,setCfg]=useState(cfgGet),[editing,setEditing]=useState(null),[toast,setToast]=useState("");
  const [tab,setTab]=useState(()=>{const c=cfgGet();return c.url&&c.pin?"home":"set"});
  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("fueltheme")}catch(e){}return matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"});
  useEffect(()=>{document.documentElement.dataset.theme=theme||"light";try{localStorage.setItem("fueltheme",theme)}catch(e){}},[theme]);
  useEffect(()=>{document.title=conf.title},[conf.title]);
  const flash=t=>{setToast(t);clearTimeout(window.__t);window.__t=setTimeout(()=>setToast(""),2500)};
- const keep=r=>{setEntries(r.entries);if(r.docs){setDocs(r.docs);try{localStorage.setItem("fuel_docs",JSON.stringify(r.docs))}catch(e){}}if(r.config){const sc=sane(r.config);setConf(sc);try{localStorage.setItem("fuelconf",JSON.stringify(sc))}catch(e){}}try{localStorage.setItem("fuel",JSON.stringify(r.entries))}catch(e){}};
+ const keep=r=>{setEntries(r.entries);if(r.docs){setDocs(r.docs);try{localStorage.setItem("fuel_docs",JSON.stringify(r.docs))}catch(e){}}if(r.exps){setExps(r.exps);setSvc(r.svc||[]);try{localStorage.setItem("fuel_exps",JSON.stringify(r.exps));localStorage.setItem("fuel_svc",JSON.stringify(r.svc||[]))}catch(e){}}if(r.config){const sc=sane(r.config);setConf(sc);try{localStorage.setItem("fuelconf",JSON.stringify(sc))}catch(e){}}try{localStorage.setItem("fuel",JSON.stringify(r.entries))}catch(e){}};
  const load=async(c=cfg)=>{if(!c.url||!c.pin){setSt({t:"Not connected",k:"err"});return}
   setSt({t:"Syncing…",k:"load"});try{keep(await api(c,"list"));setSt({t:"Synced with Google Sheet",k:"ok"})}catch(x){setSt({t:x==="bad_pin"?"Wrong PIN":"Offline – saved copy",k:"err"})}};
  useEffect(()=>{load()},[]);
@@ -291,7 +428,15 @@ function App(){
  const del=e=>{setEntries(l=>l.filter(o=>o.id!==e.id));run("delete",{id:e.id},"Entry deleted")};
  const saveDoc=d=>{const n=d.id?d:{...d,id:"d"+Date.now().toString(36)+Math.random().toString(36).slice(2,5)};setDocForm(null);setDocs(l=>d.id?l.map(o=>o.id===n.id?n:o):[...l,n]);run(d.id?"docUpdate":"docAdd",n,"Document saved ✓")};
  const delDoc=d=>{setDocs(l=>l.filter(o=>o.id!==d.id));run("docDelete",{id:d.id},"Document deleted")};
- const edit=e=>{setEditing(e);setTab("add");window.scrollTo({top:0,behavior:"smooth"})};
+ const mid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+ const saveExp=e=>{const n=editExp?{...e,id:editExp.id}:{...e,id:mid("x")};setExps(l=>editExp?l.map(o=>o.id===n.id?n:o):[...l,n]);run(editExp?"expUpdate":"expAdd",n,"Expense saved ✓");setEditExp(null)};
+ const delExp=e=>{setExps(l=>l.filter(o=>o.id!==e.id));run("expDelete",{id:e.id},"Expense deleted")};
+ const saveSvc=d=>{const n=d.id?d:{...d,id:mid("s")};setSvcForm(null);setSvc(l=>d.id?l.map(o=>o.id===n.id?n:o):[...l,n]);run(d.id?"svcUpdate":"svcAdd",n,"Service item saved ✓")};
+ const delSvc=d=>{setSvc(l=>l.filter(o=>o.id!==d.id));run("svcDelete",{id:d.id},"Service item deleted")};
+ const doneSvc=async({s,date,odo,cost})=>{setSvcDone(null);const u={...s,last:date,lastOdo:+odo||s.lastOdo};setSvc(l=>l.map(o=>o.id===u.id?u:o));await run("svcUpdate",u,"Marked as done ✓");
+  if(+cost>0)await run("expAdd",{id:mid("x"),vehicle:s.vehicle,date,category:"Service",desc:s.item,amount:+cost,odo:+odo||0,vendor:""},"Done · cost added to expenses")};
+ const editExpense=e=>{setEditExp(e);setKind("Expense");setTab("add");window.scrollTo({top:0,behavior:"smooth"})};
+ const edit=e=>{setEditing(e);setKind("Fuel");setTab("add");window.scrollTo({top:0,behavior:"smooth"})};
  const save=c=>{try{localStorage.setItem("fuelcfg",JSON.stringify(c))}catch(e){}setCfg(c);load(c);if(c.url&&c.pin)setTab("home")};
  const exportCsv=()=>{const rows=[["Date","Vehicle","Fuel","Trip","Qty","Price/unit","Total"],...entries.map(e=>[e.date,e.vehicle,e.fuel,e.route,e.qty||"",e.price||"",e.total])];
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
@@ -303,13 +448,15 @@ function App(){
    <button className="btn outline ic" title="Export CSV" onClick=${exportCsv}>⬇</button>
    <button className="btn outline ic" title="Theme" onClick=${()=>setTheme(theme==="dark"?"light":"dark")}>${theme==="dark"?"☀️":"🌙"}</button></header>
   <div className="wrap"><div className="layout">
-   <div className="col l"><div className=${sec("add")}><${Form} entries=${entries} editing=${editing} onSubmit=${submit} onCancel=${()=>setEditing(null)}/></div>
+   <div className="col l"><div className=${sec("add")}><div style=${{marginBottom:12}}><${Seg} opts=${["Fuel","Expense"]} val=${kind} on=${setKind}/></div>${kind==="Fuel"?html`<${Form} entries=${entries} editing=${editing} onSubmit=${submit} onCancel=${()=>setEditing(null)}/>`:html`<${ExpForm} editing=${editExp} onSubmit=${saveExp} onCancel=${()=>setEditExp(null)}/>`}</div>
     <div className=${sec("set")}><${Setup} cfg=${cfg} onSave=${save} onRefresh=${()=>load()}/></div></div>
-   <div className="col"><div className=${sec("home")}><${Dash} entries=${entries} docs=${docs}/></div>
-    <div className=${sec("garage")}><${Garage} docs=${docs} onAdd=${i=>setDocForm(i)} onEdit=${d=>setDocForm(d)} onDelete=${delDoc}/></div>
-    <div className=${sec("hist")}><${History} entries=${entries} onEdit=${edit} onDelete=${del}/></div></div>
+   <div className="col"><div className=${sec("home")}><div className="noprint" style=${{marginBottom:12}}><${Seg} opts=${["Overview","Reports"]} val=${hv} on=${setHv}/></div>${hv==="Overview"?html`<${Dash} entries=${entries} docs=${docs} exps=${exps}/>`:html`<${Reports} entries=${entries} exps=${exps} docs=${docs}/>`}</div>
+    <div className=${sec("garage")}><${Garage} entries=${entries} exps=${exps} svc=${svc} onSvcAdd=${i=>setSvcForm(i)} onSvcEdit=${d=>setSvcForm(d)} onSvcDel=${delSvc} onSvcDone=${(s,odo)=>setSvcDone({s,odo})} docs=${docs} onAdd=${i=>setDocForm(i)} onEdit=${d=>setDocForm(d)} onDelete=${delDoc}/></div>
+    <div className=${sec("hist")}><${History} entries=${entries} onEdit=${edit} onDelete=${del} exps=${exps} onEditExp=${editExpense} onDelExp=${delExp}/></div></div>
   </div></div>
   <nav className="bottom">${[["home","📊","Overview"],["add","➕","Add"],["hist","🧾","History"],["garage","🚘","Garage"],["set","⚙️","Settings"]].map(([t,i,l])=>html`<button key=${t} className=${tab===t?"on":""} onClick=${()=>setTab(t)}><span>${i}</span>${l}</button>`)}</nav>
+  ${svcForm&&html`<${SvcForm} init=${svcForm} onSave=${saveSvc} onClose=${()=>setSvcForm(null)}/>`}
+  ${svcDone&&html`<${SvcDone} init=${svcDone} onSave=${doneSvc} onClose=${()=>setSvcDone(null)}/>`}
   ${docForm&&html`<${DocForm} init=${docForm} onSave=${saveDoc} onClose=${()=>setDocForm(null)}/>`}
   ${toast&&html`<div className="toast">${toast}</div>`}</div>`}
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${EB}><${App}/><//>`);
