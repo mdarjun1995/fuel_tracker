@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#18181b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0e13"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Fuel Expense Tracker</title>
-<script>try{var t=localStorage.getItem("fueltheme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("fueltheme2")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <style>
 :root{--bg:#fff;--fg:#09090b;--card:#fff;--mut:#f4f4f5;--mfg:#71717a;--bd:#e4e4e7;--pri:#18181b;--prif:#fafafa;--ring:#a1a1aa;--des:#dc2626;--cng:#16a34a;--pet:#f59e0b;--r:10px}
 :root[data-theme=dark]{--bg:#09090b;--fg:#fafafa;--card:#0c0c0f;--mut:#1f1f23;--mfg:#a1a1aa;--bd:#27272a;--pri:#fafafa;--prif:#18181b;--ring:#52525b;--des:#ef4444;--cng:#22c55e;--pet:#fbbf24;color-scheme:dark}
@@ -65,7 +65,53 @@ label{display:block;font-size:.8rem;font-weight:500;margin-bottom:6px}.fld{margi
 @media(min-width:1100px){.grid4{grid-template-columns:repeat(4,1fr)}}
 .drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.drow:last-child{border-bottom:none}.drow.past{opacity:.55}.vh{display:flex;align-items:center;gap:10px}.vh .av{background:var(--mut)}.vst{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}.vst div{background:var(--mut);border-radius:9px;padding:8px 10px}.vst small{color:var(--mfg);font-size:.72rem;display:block}.vst b{font-size:.95rem}.sec-h{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}@media print{:root,:root[data-theme=dark]{--bg:#fff;--fg:#000;--card:#fff;--mut:#f4f4f5;--mfg:#555;--bd:#ddd}
  body *{visibility:hidden}#report,#report *{visibility:visible}#report{position:absolute;left:0;top:0;width:100%}.noprint{display:none!important}.card{box-shadow:none;break-inside:avoid}}
-.lnk{word-break:break-all;font-size:.78rem;color:var(--mfg);background:var(--mut);padding:8px 10px;border-radius:8px;margin:8px 0}.tint{border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:600}</style></head><body>
+.lnk{word-break:break-all;font-size:.78rem;color:var(--mfg);background:var(--mut);padding:8px 10px;border-radius:8px;margin:8px 0}.tint{border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:600}
+:root{--acc:#16a34a;--accf:#fff}:root[data-theme=dark]{--acc:#22c55e;--accf:#052e16}
+body{font-size:15px}.btn{background:var(--acc);color:var(--accf)}.btn.outline{background:var(--bg);color:var(--fg)}.btn.des{background:var(--des);color:#fff}.btn.ghost{background:transparent;color:var(--acc)}
+.top{gap:6px}.brand{flex:1}.sync{display:flex;align-items:center;max-width:40vw}
+.bottom{box-shadow:0 -4px 16px rgba(0,0,0,.05)}.bottom button.on{color:var(--acc)}.bottom button{min-height:56px}
+.bottom .fab{padding:0}.bottom .fab span{width:54px;height:54px;border-radius:99px;background:var(--acc);color:var(--accf);display:grid;place-items:center;font-size:2rem;font-weight:300;margin:-20px auto 0;box-shadow:0 6px 18px rgba(22,163,74,.45)}
+.addwrap{display:none}.addwrap.open{display:block;position:fixed;inset:0;z-index:40}
+.addwrap .bd{position:absolute;inset:0;background:rgba(0,0,0,.5);animation:fd .15s}
+.addwrap .pn{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:8px 14px calc(16px + env(safe-area-inset-bottom,0px));animation:up .22s}
+.pn .grab{width:42px;height:4px;border-radius:2px;background:var(--bd);margin:4px auto 12px}.pn .card{margin-bottom:0}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.hs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:none;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:99px;height:38px;padding:0 15px;font:inherit;font-size:.86rem;cursor:pointer;white-space:nowrap;touch-action:manipulation}.chip.on{background:var(--acc);border-color:var(--acc);color:var(--accf);font-weight:600}
+.bigamt{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:16px;padding:0 16px;background:var(--mut);margin-bottom:16px}.bigamt span{font-size:1.7rem;color:var(--mfg)}
+.bigamt input{border:none;background:transparent;font:inherit;font-size:2.2rem;font-weight:700;height:68px;width:100%;outline:none;color:var(--fg)}
+.more{background:none;border:none;color:var(--acc);font:inherit;font-size:.88rem;font-weight:600;padding:6px 0;margin-bottom:10px;cursor:pointer}
+.hero{background:linear-gradient(135deg,var(--acc),#0f766e);color:#fff;border-radius:22px;padding:20px;margin-bottom:16px}.hero small{opacity:.85;font-size:.8rem}
+.hero .bigt{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15}.hero .row3{display:flex;gap:16px;margin-top:14px}.hero .row3 div{flex:1}.hero .row3 b{display:block;font-size:1.1rem}
+.hero .pbar{height:8px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden;margin:14px 0 6px}.hero .pbar i{display:block;height:100%;background:#fff;border-radius:99px}
+.al{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--mut);margin-bottom:8px;border-left:4px solid var(--c)}.al:last-child{margin-bottom:0}
+.ch.rw{display:flex;justify-content:space-between;align-items:center;padding-right:12px}
+.h2s{font-size:.8rem;font-weight:600;color:var(--mfg);text-transform:uppercase;letter-spacing:.05em;margin:20px 4px 10px}
+@media(min-width:900px){
+ .top{padding-left:24px;padding-right:24px}.brand{flex:0 0 auto;margin-right:12px}.sync{max-width:none;margin-left:auto}
+ .bottom{position:static;display:flex;gap:4px;border:none;box-shadow:none;padding:0;background:transparent}
+ .bottom button{display:flex;gap:6px;align-items:center;padding:0 14px;border-radius:9px;font-size:.88rem;min-height:38px}.bottom button span{display:inline;font-size:1rem;margin:0}.bottom button.on{background:var(--mut);color:var(--fg)}.bottom .fab{display:none}
+ .addwrap{display:block;position:static}.addwrap .bd,.pn .grab{display:none}.addwrap .pn{position:static;max-height:none;padding:0;background:none;border-radius:0;animation:none;overflow:visible}.pn .card{margin-bottom:16px}
+ .sec{display:none!important}.sec.act{display:block!important}.layout{grid-template-columns:380px 1fr}}
+
+:root[data-theme=dark]{--bg:#0a0e13;--fg:#e9eef5;--card:#111820;--mut:#18212b;--mfg:#8b98a8;--bd:#1e2935;--pri:#e9eef5;--prif:#0a0e13;--ring:#3b4a5c;--acc:#34d399;--accf:#04261b;--des:#f87171;color-scheme:dark}
+:root[data-theme=dark] .hero{background:linear-gradient(135deg,#0f4a3f,#10283a);border:1px solid #1f5a4c}
+:root[data-theme=dark] .bottom{background:#0d1218}:root[data-theme=dark] .top{background:#0a0e13}
+:root[data-theme=dark] .bottom .fab span{box-shadow:0 6px 20px rgba(52,211,153,.35)}
+.tabs{display:flex;gap:20px;overflow-x:auto;border-bottom:1px solid var(--bd);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--mfg);font:inherit;font-size:.92rem;padding:10px 2px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.tabs button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
+.dd{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;height:44px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:var(--mut);color:var(--fg);font:inherit;font-size:.92rem;cursor:pointer;text-align:left}
+.dd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd i{font-style:normal;color:var(--mfg);font-size:.8rem}.dd.sm{height:40px;font-size:.82rem;padding:0 10px}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ov.sheetov{place-items:end center;padding:0}.sheet{width:100%;max-width:520px;background:var(--card);border:1px solid var(--bd);border-bottom:none;border-radius:20px 20px 0 0;padding:8px 18px calc(16px + env(safe-area-inset-bottom,0px));max-height:75vh;overflow:auto;animation:up .2s}
+.sheet h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mfg);margin:2px 0 6px}.sheet .grab{width:42px;height:4px;border-radius:2px;background:var(--bd);margin:4px auto 12px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:none;border-bottom:1px solid var(--bd);color:var(--fg);font:inherit;padding:14px 4px;text-align:left;cursor:pointer}.opt:last-child{border-bottom:none}.opt.on{color:var(--acc);font-weight:600}
+.lrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.lrow label{margin:0}
+.lnkbtn{background:none;border:none;color:var(--acc);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;padding:0}
+.tint{background:none!important;padding:0!important;border-radius:0!important;font-weight:600;white-space:nowrap}.tint::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+@media(min-width:900px){.ov.sheetov{place-items:center}.sheet{border-radius:16px;border-bottom:1px solid var(--bd)}}
+</style></head><body>
 <div id="root" style="padding:16px">Loading…</div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -75,7 +121,7 @@ const {useState,useEffect,useMemo}=React;
 const html=htm.bind(React.createElement);
 // Optional: paste your Apps Script URL here so users only enter the PIN. Leave "" to use ?s=ID links or the setup screen.
 const SCRIPT_URL="";
-const PAL=["#16a34a","#f59e0b","#3b82f6","#a855f7","#ec4899","#14b8a6","#ef4444","#84cc16"];
+const PAL=["#34d399","#fbbf24","#60a5fa","#c084fc","#f472b6","#2dd4bf","#f87171","#a3e635"];
 const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 let CFG={title:"Fuel Tracker",currency:"₹",locale:"en-IN",vehicles:[],fuels:[],sheetUrl:"",docTypes:["Insurance","PUC","Registration (RC)","Fitness","Road Tax","Permit","FASTag","Driving Licence","Other"],remindDays:30,expCats:["Service","Repair","Tyres","Battery","Toll / FASTag","Parking","Challan","Washing","Accessories","EMI","Other"],budget:0};
 const CFG0={...CFG};
@@ -107,13 +153,13 @@ const cleanExp=l=>(l||[]).map(e=>({...e,vehicle:String(e.vehicle||""),date:Strin
 const cleanSvc=l=>(l||[]).map(x=>({...x,vehicle:String(x.vehicle||""),item:String(x.item||""),everyKm:+x.everyKm||0,everyMonths:+x.everyMonths||0,last:String(x.last||""),lastOdo:+x.lastOdo||0})).filter(x=>x.item);
 const lc=(k,f)=>{try{return f(JSON.parse(localStorage.getItem(k)||"[]"))}catch(e){return[]}};
 const dleft=d=>Math.round((new Date(d+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5);
-const dstat=n=>n<0?{t:"Expired "+(-n)+"d ago",c:"#ef4444"}:n===0?{t:"Expires today",c:"#ef4444"}:n<=15?{t:n+" days left",c:"#ef4444"}:n<=CFG.remindDays?{t:n+" days left",c:"#f59e0b"}:{t:"Valid · "+n+"d",c:"#16a34a"};
+const dstat=n=>n<0?{t:"Expired "+(-n)+"d ago",c:"#ef4444"}:n===0?{t:"Expires today",c:"#ef4444"}:n<=15?{t:n+" days left",c:"#ef4444"}:n<=CFG.remindDays?{t:n+" days left",c:"#f59e0b"}:{t:"Valid · "+n+"d",c:"#34d399"};
 const latestDocs=docs=>{const m={};docs.forEach(d=>{const k=d.vehicle+"|"+d.type;if(!m[k]||d.expiry>m[k].expiry)m[k]=d});return new Set(Object.values(m).map(d=>d.id))};
 const addMonths=(d,m)=>{const x=new Date(d+"T00:00:00");x.setMonth(x.getMonth()+m);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 const svcDue=(s,odo)=>{const km=s.everyKm&&s.lastOdo&&odo?s.lastOdo+s.everyKm-odo:null,dy=s.everyMonths&&s.last?dleft(addMonths(s.last,s.everyMonths)):null,p=[];
  if(km!==null)p.push(km<=0?num(-km)+" km overdue":num(km)+" km");if(dy!==null)p.push(dy<0?(-dy)+" d overdue":dy+" d");
  const bad=(km!==null&&km<=0)||(dy!==null&&dy<0),soon=(km!==null&&km<=500)||(dy!==null&&dy<=CFG.remindDays);
- return{t:p.length?p.join(" · "):"Set last done",c:bad?"#ef4444":soon?"#f59e0b":"#16a34a"}};
+ return{t:p.length?p.join(" · "):"Set last done",c:bad?"#ef4444":soon?"#f59e0b":"#34d399"}};
 const vStats=(v,entries,exps,svc,docs)=>{
  const fs=entries.filter(e=>e.vehicle===v&&e.odo>0).sort((a,b)=>a.odo-b.odo),mil={};let km=0,cost=0;
  const odos=[...fs.map(e=>e.odo),...exps.filter(e=>e.vehicle===v).map(e=>e.odo),...svc.filter(x=>x.vehicle===v).map(x=>x.lastOdo)].filter(x=>x>0);
@@ -130,17 +176,28 @@ async function api(c,action,entry){
  if(!c.url)throw "no_cfg";
  const r=action==="list"?await fetch(c.url+"?pin="+encodeURIComponent(c.pin||"")):await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:c.pin,action,entry})});
  const j=await r.json();if(j.error)throw j.error;return{entries:clean(j.entries),config:j.config,docs:j.docs?cleanDocs(j.docs):null,exps:j.exps?cleanExp(j.exps):null,svc:j.svc?cleanSvc(j.svc):null}}
-const Seg=({opts,val,on,lab})=>html`<div className="seg">${opts.map(o=>html`<button key=${o} className=${val===o?"on":""} onClick=${()=>on(o)}>${lab?lab(o):o}</button>`)}</div>`;
+const Seg=({opts,val,on,lab})=>html`<div className="tabs">${opts.map(o=>html`<button key=${o} className=${val===o?"on":""} onClick=${()=>on(o)}>${lab?lab(o):o}</button>`)}</div>`;
 const Pick=p=>p.opts.length>8?html`<select className="inp" value=${p.val} onChange=${e=>p.on(e.target.value)}>${p.opts.map(o=>html`<option key=${o} value=${o}>${p.lab?p.lab(o):o}</option>`)}</select>`:html`<${Seg} ...${p}/>`;
 const vlab=v=>v==="All"?"All":vInfo(v).icon+" "+v;
 
-function Expiry({docs}){
+const Chips=({opts,val,on,lab,title})=>opts.length>6?html`<${Dd} opts=${opts} val=${val} on=${on} lab=${lab} title=${title}/>`:html`<${Seg} opts=${opts} val=${val} on=${on} lab=${lab}/>`;
+function Sheet({title,opts,val,on,lab,onClose}){return html`<div className="ov sheetov" onClick=${onClose}><div className="sheet" onClick=${e=>e.stopPropagation()}><div className="grab"></div><h3>${title||"Choose"}</h3>
+ ${opts.map(x=>html`<button key=${x} className=${"opt"+(x===val?" on":"")} onClick=${()=>{on(x);onClose()}}><span>${lab?lab(x):x}</span>${x===val?"✓":""}</button>`)}</div></div>`}
+function Dd({opts,val,on,lab,title,small}){const [o,setO]=useState(false);
+ return html`<div><button className=${"dd"+(small?" sm":"")} onClick=${()=>setO(true)}><span>${lab?lab(val):val}</span><i>▾</i></button>${o&&html`<${Sheet} title=${title} opts=${opts} val=${val} on=${on} lab=${lab} onClose=${()=>setO(false)}/>`}</div>`}
+function Recent({routes,on}){const [o,setO]=useState(false);
+ return html`<span><button className="lnkbtn" onClick=${()=>setO(true)}>↻ Recent trips</button>${o&&html`<${Sheet} title="Recent trips" opts=${routes.slice(0,15)} val="" on=${on} onClose=${()=>setO(false)}/>`}</span>`}
+const timeline=(entries,exps)=>[...entries.map(e=>({k:"fuel",id:e.id,date:e.date,vehicle:e.vehicle,title:e.route||e.vehicle+" · "+e.fuel,tag:e.fuel,col:fcol(e.fuel),amount:e.total,meta:(e.qty?num(e.qty)+" "+unitOf(e.fuel):"")+(e.price?" @ "+money(e.price):""),raw:e})),
+ ...exps.map(e=>({k:"exp",id:e.id,date:e.date,vehicle:e.vehicle,title:e.category+(e.desc?" · "+e.desc:""),tag:e.category,col:"#60a5fa",amount:e.amount,meta:e.vendor||"",raw:e}))];
+
+function Attention({docs,svc,entries,exps}){
  const cur=useMemo(()=>latestDocs(docs),[docs]);
- const items=docs.filter(d=>cur.has(d.id)).map(d=>({...d,n:dleft(d.expiry)})).filter(d=>d.n<=CFG.remindDays).sort((a,b)=>a.n-b.n).slice(0,6);
- return html`<div className="card"><div className="ch"><h2>Upcoming expiries</h2><p>Due within ${CFG.remindDays} days, plus anything overdue</p></div><div className="cc">
-  ${!docs.length&&html`<div className="sb">No documents yet. Add insurance, PUC and more in the Garage tab.</div>`}
-  ${docs.length>0&&!items.length&&html`<div className="sb">✓ All documents are valid.</div>`}
-  ${items.map(d=>{const s=dstat(d.n);return html`<div className="drow" key=${d.id}><div className="mn"><b>${vInfo(d.vehicle).icon} ${d.vehicle} · ${d.type}</b><div className="sb">${d.number||d.provider||""} · ${fmtD(d.expiry)} ${d.expiry.slice(0,4)}</div></div><span className="tint" style=${tint(s.c)}>${s.t}</span></div>`})}</div></div>`}
+ const items=useMemo(()=>{
+  const a=docs.filter(d=>cur.has(d.id)).map(d=>({id:d.id,v:d.vehicle,t:d.type+(d.number?" · "+d.number:""),sub:"Expires "+fmtD(d.expiry)+" "+d.expiry.slice(0,4),n:dleft(d.expiry)})).filter(d=>d.n<=CFG.remindDays).map(d=>({...d,s:dstat(d.n)}));
+  const b=svc.map(x=>{const d=svcDue(x,vStats(x.vehicle,entries,exps,svc,docs).odo);return{id:x.id,v:x.vehicle,t:"Service · "+x.item,sub:"",s:d,n:d.c==="#ef4444"?-1:d.c==="#f59e0b"?1:999}}).filter(x=>x.n<999);
+  return [...a,...b].sort((x,y)=>x.n-y.n)},[docs,svc,entries,exps]);
+ if(!items.length)return html`<div className="card"><div className="cc" style=${{padding:"12px 16px"}}><span className="sb">${docs.length||svc.length?"✅ All documents and services are on track.":"Add your insurance, PUC and service items in the Garage tab to get reminders."}</span></div></div>`;
+ return html`<div className="card"><div className="ch"><h2>Needs attention</h2></div><div className="cc">${items.map(d=>html`<div className="al" key=${d.id} style=${{"--c":d.s.c}}><div className="mn"><b>${vInfo(d.v).icon} ${d.v} · ${d.t}</b>${d.sub&&html`<div className="sb">${d.sub}</div>`}</div><span className="tint" style=${tint(d.s.c)}>${d.s.t}</span></div>`)}</div></div>`}
 
 function DocForm({init,onSave,onClose}){
  const [f,setF]=useState(()=>({vehicle:CFG.vehicles[0]?CFG.vehicles[0].name:"",type:CFG.docTypes[0]||"Insurance",number:"",provider:"",start:"",expiry:"",cost:"",link:"",...init})),[err,setErr]=useState("");
@@ -179,7 +236,7 @@ function Reports({entries,exps,docs}){
     <div className="fld"><label>Vehicle</label><${Pick} opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${vlab}/></div></div>
    <div className="two"><button className="btn outline" onClick=${csv}>⬇ CSV</button><button className="btn" onClick=${()=>window.print()}>🖨 Print / PDF</button></div></div></div>
   <div className="grid4">
-   ${S("Total cost",money(A.T),delta===null?sb("No data for "+(+yr-1)):html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#16a34a")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs ${+yr-1}</span>`)}
+   ${S("Total cost",money(A.T),delta===null?sb("No data for "+(+yr-1)):html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#34d399")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs ${+yr-1}</span>`)}
    ${S("Fuel",money(A.F),sb(A.T?Math.round(A.F/A.T*100)+"% of total":"—"))}
    ${S("Other expenses",money(A.X),sb(A.T?Math.round(A.X/A.T*100)+"% of total":"—"))}
    ${S("Documents",money(A.D),sb("Insurance, PUC, etc."))}
@@ -189,8 +246,8 @@ function Reports({entries,exps,docs}){
    ${S("Fill-ups",entries.filter(e=>e.date.slice(0,4)===yr&&(veh==="All"||e.vehicle===veh)).length,sb("In "+yr))}</div>
   <div className="card"><div className="ch"><h2>Month by month</h2><p>${yr}</p></div><div className="cc">
    <div className="chart">${A.m.map((a,i)=>{const t=a.f+a.x+a.d;return html`<div className="bc" key=${i} title=${MN[i]+": "+money(t)}><em>${t?short(t):""}</em>
-    <div className="st" style=${{height:Math.max(2,t/max*120)+"px"}}><div style=${{flex:a.f,background:PAL[0]}}></div><div style=${{flex:a.x,background:"#3b82f6"}}></div><div style=${{flex:a.d,background:"#a855f7"}}></div></div><em>${MN[i]}</em></div>`})}</div>
-   <div className="leg"><span><i style=${{background:PAL[0]}}></i>Fuel</span><span><i style=${{background:"#3b82f6"}}></i>Other</span><span><i style=${{background:"#a855f7"}}></i>Documents</span></div></div></div>
+    <div className="st" style=${{height:Math.max(2,t/max*120)+"px"}}><div style=${{flex:a.f,background:PAL[0]}}></div><div style=${{flex:a.x,background:"#60a5fa"}}></div><div style=${{flex:a.d,background:"#a855f7"}}></div></div><em>${MN[i]}</em></div>`})}</div>
+   <div className="leg"><span><i style=${{background:PAL[0]}}></i>Fuel</span><span><i style=${{background:"#60a5fa"}}></i>Other</span><span><i style=${{background:"#a855f7"}}></i>Documents</span></div></div></div>
   <div className="card"><div className="ch"><h2>Where the money goes</h2><p>By category</p></div><div className="cc">
    ${!cats.length&&html`<div className="sb">No data for ${yr}.</div>`}
    ${cats.map(([k,v])=>html`<div className="vr" key=${k}><div><span>${k}</span><b>${money(v)} · ${Math.round(v/A.T*100)}%</b></div><div className="pb"><i style=${{width:v/A.T*100+"%"}}></i></div></div>`)}</div></div>
@@ -200,41 +257,23 @@ function Reports({entries,exps,docs}){
 
 function ExpForm({editing,onSubmit,onCancel}){
  const blank=()=>({vehicle:CFG.vehicles[0]?CFG.vehicles[0].name:"",date:today(),category:CFG.expCats[0]||"Other",desc:"",amount:"",odo:"",vendor:""});
- const [f,setF]=useState(blank),[err,setErr]=useState("");
- useEffect(()=>{setErr("");setF(editing?{vehicle:editing.vehicle,date:editing.date,category:editing.category,desc:editing.desc,amount:editing.amount,odo:editing.odo||"",vendor:editing.vendor}:blank())},[editing,CFG.vehicles.length]);
+ const [f,setF]=useState(blank),[err,setErr]=useState(""),[more,setMore]=useState(false);
+ useEffect(()=>{setErr("");setMore(!!(editing&&(editing.odo||editing.vendor)));setF(editing?{vehicle:editing.vehicle,date:editing.date,category:editing.category,desc:editing.desc,amount:editing.amount,odo:editing.odo||"",vendor:editing.vendor}:blank())},[editing,CFG.vehicles.length]);
  const set=(k,v)=>setF(p=>({...p,[k]:v})),cats=CFG.expCats.includes(f.category)?CFG.expCats:[...CFG.expCats,f.category];
  const go=()=>{if(!f.vehicle){setErr("Add a vehicle in your Google Sheet first.");return}if(!(+f.amount>0)){setErr("Enter the amount.");return}
-  onSubmit({vehicle:f.vehicle,date:f.date||today(),category:f.category,desc:f.desc.trim(),amount:+f.amount,odo:+f.odo||0,vendor:f.vendor.trim()});setF(blank());setErr("")};
- const I=(l,k,t,o)=>html`<div className=${"fld"+(o?" o":"")}><label>${l}</label><input className="inp" type=${t||"text"} inputMode=${t==="number"?"decimal":undefined} value=${f[k]} onChange=${e=>set(k,e.target.value)}/></div>`;
- return html`<div className="card"><div className="ch"><h2>${editing?"Edit expense":"Add expense"}</h2><p>Service, repairs, tolls, parking, challans and more.</p></div><div className="cc">
-  <div className="fld"><label>Vehicle</label><${Pick} opts=${CFG.vehicles.map(v=>v.name)} val=${f.vehicle} on=${v=>set("vehicle",v)} lab=${vlab}/></div>
-  <div className="two">${I("Date","date","date")}<div className="fld"><label>Category</label><select className="inp" value=${f.category} onChange=${e=>set("category",e.target.value)}>${cats.map(c=>html`<option key=${c}>${c}</option>`)}</select></div></div>
-  ${I("Description","desc","text",1)}
-  <div className="two">${I("Amount ("+CFG.currency+")","amount","number")}${I("Odometer (km)","odo","number",1)}</div>
-  ${I("Vendor / workshop","vendor","text",1)}
+  onSubmit({vehicle:f.vehicle,date:f.date||today(),category:f.category,desc:f.desc.trim(),amount:+f.amount,odo:+f.odo||0,vendor:f.vendor.trim()});setF(blank());setErr("");setMore(false)};
+ return html`<div className="card"><div className="ch"><h2>${editing?"Edit expense":"Add expense"}</h2></div><div className="cc">
+  <div className="bigamt"><span>${CFG.currency}</span><input type="number" step="0.01" inputMode="decimal" placeholder="0" value=${f.amount} onChange=${e=>set("amount",e.target.value)}/></div>
+  <div className="fld"><label>Vehicle</label><${Chips} opts=${CFG.vehicles.map(v=>v.name)} val=${f.vehicle} on=${v=>set("vehicle",v)} lab=${vlab}/></div>
+  <div className="fld"><label>Category</label><${Chips} title="Category" opts=${cats} val=${f.category} on=${v=>set("category",v)}/></div>
+  <div className="fld"><label>Date</label><input className="inp" type="date" value=${f.date} onChange=${e=>set("date",e.target.value)}/></div>
+  <div className="fld o"><label>Note</label><input className="inp" value=${f.desc} placeholder="e.g. Front brake pads" onChange=${e=>set("desc",e.target.value)}/></div>
+  <button className="more" onClick=${()=>setMore(!more)}>${more?"− Hide":"+ Add"} odometer & vendor</button>
+  ${more&&html`<div className="two"><div className="fld o"><label>Odometer (km)</label><input className="inp" type="number" inputMode="numeric" value=${f.odo} onChange=${e=>set("odo",e.target.value)}/></div>
+   <div className="fld o"><label>Vendor</label><input className="inp" value=${f.vendor} onChange=${e=>set("vendor",e.target.value)}/></div></div>`}
   ${err&&html`<div className="err">${err}</div>`}
-  <button className="btn w" onClick=${go}>${editing?"Update expense":"Save expense"}</button>
+  <button className="btn w" style=${{height:48}} onClick=${go}>${editing?"Update expense":"Save expense"}</button>
   ${editing&&html`<button className="btn outline w" style=${{marginTop:8}} onClick=${onCancel}>Cancel</button>`}</div></div>`}
-
-function ExpHistory({exps,onEdit,onDelete}){
- const [q,setQ]=useState(""),[veh,setVeh]=useState("All"),[sel,setSel]=useState(null),[del,setDel]=useState(null);
- const list=useMemo(()=>{const s=q.trim().toLowerCase();return exps.filter(e=>(veh==="All"||e.vehicle===veh)&&(!s||(e.category+" "+e.desc+" "+e.vendor+" "+e.vehicle+" "+e.date).toLowerCase().includes(s))).sort((a,b)=>a.date<b.date?1:-1)},[exps,q,veh]);
- let last="";
- return html`<div>
-  <div className="tools"><input className="inp" type="search" placeholder="Search category, vendor, date…" value=${q} onChange=${e=>setQ(e.target.value)}/>
-   <${Pick} opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${vlab}/></div>
-  <div className="sum"><span>${list.length} ${list.length===1?"expense":"expenses"}</span><b>${money(list.reduce((s,e)=>s+e.amount,0))}</b></div>
-  ${!list.length&&html`<div className="empty">No expenses yet. Add one from the Add tab.</div>`}
-  ${list.map(e=>{const k=e.date.slice(0,7),h=k!==last;last=k;return html`<div key=${e.id}>
-   ${h&&html`<div className="gh" style=${{cursor:"default"}}><div className="mn"><b>${mLabel(k)}</b></div><b className="amt">${money(list.filter(x=>x.date.slice(0,7)===k).reduce((s,x)=>s+x.amount,0))}</b></div>`}
-   <div className=${"it"+(sel===e.id?" sel":"")} onClick=${()=>setSel(sel===e.id?null:e.id)}>
-    <div className="av">${vInfo(e.vehicle).icon}</div>
-    <div className="mn"><b>${e.category}${e.desc?" · "+e.desc:""}</b><div className="sb">${fmtD(e.date)} · ${e.vehicle}${e.vendor?" · "+e.vendor:""}${e.odo?" · "+num(e.odo)+" km":""}</div></div>
-    <span className="amt">${money(e.amount)}</span></div>
-   ${sel===e.id&&html`<div className="acts"><button className="btn outline sm" onClick=${()=>onEdit(e)}>✏️ Edit</button><button className="btn outline sm" onClick=${()=>setDel(e)}>🗑 Delete</button></div>`}</div>`})}
-  ${del&&html`<div className="ov" onClick=${()=>setDel(null)}><div className="dlg" onClick=${e=>e.stopPropagation()}><h3>Delete this expense?</h3>
-   <p>${fmtD(del.date)} · ${del.category} · ${money(del.amount)}. This also removes it from your Google Sheet.</p>
-   <div className="df"><button className="btn outline" onClick=${()=>setDel(null)}>Cancel</button><button className="btn des" onClick=${()=>{onDelete(del);setDel(null);setSel(null)}}>Delete</button></div></div></div>`}</div>`}
 
 function SvcForm({init,onSave,onClose}){
  const [f,setF]=useState(()=>({vehicle:CFG.vehicles[0]?CFG.vehicles[0].name:"",item:"",everyKm:"",everyMonths:"",last:"",lastOdo:"",...init})),[err,setErr]=useState("");
@@ -291,104 +330,96 @@ function Garage({docs,onAdd,onEdit,onDelete,entries,exps,svc,onSvcAdd,onSvcEdit,
    <p>${del.vehicle} · ${del.type} · expires ${del.expiry}. This also removes it from your Google Sheet.</p>
    <div className="df"><button className="btn outline" onClick=${()=>setDel(null)}>Cancel</button><button className="btn des" onClick=${()=>{onDelete(del);setDel(null);setSel(null)}}>Delete</button></div></div></div>`}</div>`}
 
-function Dash({entries,docs,exps}){
+function Dash({entries,docs,exps,svc,goHist}){
  const cur=today().slice(0,7);
- const X=useMemo(()=>{const by={},cat={};exps.forEach(e=>{const k=e.date.slice(0,7);by[k]=(by[k]||0)+e.amount;if(k===cur)cat[e.category]=(cat[e.category]||0)+e.amount});return{by,cat}},[exps]);
- const D=useMemo(()=>{const by={},fu={},vt={};let all=0;
-  entries.forEach(e=>{const k=e.date.slice(0,7);const b=by[k]=by[k]||{t:0,n:0,f:{}};b.t+=e.total;b.n++;b.f[e.fuel]=(b.f[e.fuel]||0)+e.total;all+=e.total;
-   if(k===cur){const x=fu[e.fuel]=fu[e.fuel]||{a:0,q:0};x.a+=e.total;x.q+=e.qty;vt[e.vehicle]=(vt[e.vehicle]||0)+e.total}});
+ const D=useMemo(()=>{const by={},fu={},vt={},cat={},xb={};
+  entries.forEach(e=>{const k=e.date.slice(0,7);const b=by[k]=by[k]||{t:0,n:0,f:{}};b.t+=e.total;b.n++;b.f[e.fuel]=(b.f[e.fuel]||0)+e.total;if(k===cur){const x=fu[e.fuel]=fu[e.fuel]||{a:0,q:0};x.a+=e.total;x.q+=e.qty;vt[e.vehicle]=(vt[e.vehicle]||0)+e.total}});
+  exps.forEach(e=>{const k=e.date.slice(0,7);xb[k]=(xb[k]||0)+e.amount;if(k===cur){cat[e.category]=(cat[e.category]||0)+e.amount;vt[e.vehicle]=(vt[e.vehicle]||0)+e.amount}});
   let [y,m]=cur.split("-").map(Number);const ks=[];for(let i=0;i<6;i++){ks.unshift(y+"-"+String(m).padStart(2,"0"));m--;if(m===0){m=12;y--}}
-  return{by,fu,vt,ks,all}},[entries]);
- const cm=D.by[cur]||{t:0,n:0,f:{}},pm=D.by[D.ks[4]]||{t:0,n:0},exT=X.by[cur]||0,tot=cm.t+exT,ptot=pm.t+(X.by[D.ks[4]]||0),delta=ptot?Math.round((tot-ptot)/ptot*100):null;
+  return{by,fu,vt,cat,xb,ks}},[entries,exps]);
+ const cm=D.by[cur]||{t:0,n:0,f:{}},exT=D.xb[cur]||0,tot=cm.t+exT,pk=D.ks[4],ptot=(D.by[pk]?D.by[pk].t:0)+(D.xb[pk]||0),delta=ptot?Math.round((tot-ptot)/ptot*100):null,bud=CFG.budget;
  const max=Math.max(1,...D.ks.map(k=>D.by[k]?D.by[k].t:0));
- const used=CFG.fuels.map(f=>f.name).concat(Object.keys(D.by).flatMap(k=>Object.keys(D.by[k].f))).filter((f,i,a)=>a.indexOf(f)===i&&Object.values(D.by).some(b=>b.f[f]));
- const S=(l,v,sub)=>html`<div className="card stat"><small>${l}</small><b>${v}</b>${sub}</div>`;
+ const used=CFG.fuels.map(f=>f.name).filter(f=>Object.values(D.by).some(b=>b.f[f]));
+ const recent=useMemo(()=>timeline(entries,exps).sort((a,b)=>a.date<b.date?1:-1).slice(0,5),[entries,exps]);
  const bar=(k,lab,a,sub,col,pct)=>html`<div className="vr" key=${k}><div><span>${lab}</span><b>${money(a)}</b></div><div className="pb"><i style=${{width:pct+"%",background:col}}></i></div>${sub&&html`<div className="sb">${sub}</div>`}</div>`;
  return html`<div>
-  <${Expiry} docs=${docs}/>
-  ${CFG.budget>0&&html`<div className="card"><div className="ch"><h2>Monthly budget</h2><p>${mLabel(cur)} · fuel + other expenses</p></div><div className="cc">
-   <div className="vr"><div><span>${money(tot)} of ${money(CFG.budget)}</span><b style=${{color:tot>CFG.budget?"#ef4444":"inherit"}}>${tot>CFG.budget?"Over by "+money(tot-CFG.budget):money(CFG.budget-tot)+" left"}</b></div>
-   <div className="pb"><i style=${{width:Math.min(100,tot/CFG.budget*100)+"%",background:tot>=CFG.budget?"#ef4444":tot>=CFG.budget*.8?"#f59e0b":"#16a34a"}}></i></div></div></div></div>`}
-  <div className="grid4">
-   ${S("Total · "+mLabel(cur),money(tot),delta===null?html`<span className="sb">Fuel + other expenses</span>`:html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#16a34a")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs last month</span>`)}
-   ${S("Fuel",money(cm.t),html`<span className="sb">${cm.n} fill-ups${cm.n?" · avg "+money(cm.t/cm.n):""}</span>`)}
-   ${S("Other expenses",money(exT),html`<span className="sb">${Object.keys(X.cat).length} categories</span>`)}
-   ${S("Last month",money(ptot),html`<span className="sb">Fuel + other</span>`)}
-  </div>
-  <div className="card"><div className="ch"><h2>Monthly expense</h2><p>Last 6 months</p></div><div className="cc">
-   <div className="chart">${D.ks.map(k=>{const b=D.by[k]||{t:0,f:{}};return html`<div className="bc" key=${k} title=${mLabel(k)+": "+money(b.t)}>
-    <em>${b.t?short(b.t):""}</em><div className="st" style=${{height:Math.max(2,b.t/max*120)+"px"}}>${Object.keys(b.f).map(f=>html`<div key=${f} style=${{flex:b.f[f],background:fcol(f)}}></div>`)}</div><em>${MN[+k.slice(5)-1]}</em></div>`})}</div>
+  <div className="hero"><small>${mLabel(cur)} · total spend</small><div className="bigt">${money(tot)}</div>
+   ${delta!==null&&html`<small>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs last month (${money(ptot)})</small>`}
+   <div className="row3"><div><small>Fuel</small><b>${money(cm.t)}</b></div><div><small>Other</small><b>${money(exT)}</b></div><div><small>Fill-ups</small><b>${cm.n}</b></div></div>
+   ${bud>0&&html`<div className="pbar"><i style=${{width:Math.min(100,tot/bud*100)+"%",opacity:tot>=bud?1:.9}}></i></div><small>${tot>bud?"⚠️ Over budget by "+money(tot-bud):money(bud-tot)+" left of "+money(bud)+" budget"}</small>`}</div>
+  <${Attention} docs=${docs} svc=${svc} entries=${entries} exps=${exps}/>
+  <div className="card"><div className="ch rw"><h2>Recent activity</h2><button className="btn ghost sm" onClick=${goHist}>See all</button></div><div className="cc">
+   ${!recent.length&&html`<div className="sb">Nothing yet. Tap the + button to add your first entry.</div>`}
+   ${recent.map(t=>html`<div className="drow" key=${t.k+t.id}><div className="mn"><b>${vInfo(t.vehicle).icon} ${t.title}</b><div className="sb">${fmtD(t.date)} · ${t.vehicle}</div></div><b>${money(t.amount)}</b></div>`)}</div></div>
+  <div className="h2s">Insights</div>
+  <div className="card"><div className="ch"><h2>Monthly fuel spend</h2><p>Last 6 months</p></div><div className="cc">
+   <div className="chart">${D.ks.map(k=>{const b=D.by[k]||{t:0,f:{}};return html`<div className="bc" key=${k} title=${mLabel(k)+": "+money(b.t)}><em>${b.t?short(b.t):""}</em><div className="st" style=${{height:Math.max(2,b.t/max*120)+"px"}}>${Object.keys(b.f).map(f=>html`<div key=${f} style=${{flex:b.f[f],background:fcol(f)}}></div>`)}</div><em>${MN[+k.slice(5)-1]}</em></div>`})}</div>
    <div className="leg">${used.map(f=>html`<span key=${f}><i style=${{background:fcol(f)}}></i>${f}</span>`)}</div></div></div>
-  <div className="card"><div className="ch"><h2>By fuel</h2><p>${mLabel(cur)}</p></div><div className="cc">
-   ${!Object.keys(D.fu).length&&html`<div className="sb">No fill-ups this month.</div>`}
+  <div className="card"><div className="ch"><h2>By vehicle</h2><p>${mLabel(cur)} · fuel + other</p></div><div className="cc">${CFG.vehicles.map(v=>bar(v.name,v.icon+" "+v.name,D.vt[v.name]||0,"","var(--acc)",tot?(D.vt[v.name]||0)/tot*100:0))}</div></div>
+  <div className="card"><div className="ch"><h2>By fuel</h2><p>${mLabel(cur)}</p></div><div className="cc">${!Object.keys(D.fu).length&&html`<div className="sb">No fill-ups this month.</div>`}
    ${Object.keys(D.fu).map(f=>bar(f,f,D.fu[f].a,D.fu[f].q?num(D.fu[f].q)+" "+unitOf(f):"",fcol(f),cm.t?D.fu[f].a/cm.t*100:0))}</div></div>
-  <div className="card"><div className="ch"><h2>By vehicle</h2><p>${mLabel(cur)}</p></div><div className="cc">
-   ${CFG.vehicles.map(v=>bar(v.name,v.icon+" "+v.name,D.vt[v.name]||0,"","var(--pri)",cm.t?(D.vt[v.name]||0)/cm.t*100:0))}</div></div>
-  <div className="card"><div className="ch"><h2>Other expenses</h2><p>${mLabel(cur)}</p></div><div className="cc">${!Object.keys(X.cat).length&&html`<div className="sb">No other expenses this month.</div>`}${Object.keys(X.cat).map(c=>bar(c,c,X.cat[c],"","var(--pri)",exT?X.cat[c]/exT*100:0))}</div></div></div>`}
+  ${Object.keys(D.cat).length>0&&html`<div className="card"><div className="ch"><h2>Other expenses</h2><p>${mLabel(cur)}</p></div><div className="cc">${Object.keys(D.cat).map(c=>bar(c,c,D.cat[c],"","#60a5fa",exT?D.cat[c]/exT*100:0))}</div></div>`}</div>`}
 
 function Form({entries,editing,onSubmit,onCancel}){
  const blank=()=>{const v=CFG.vehicles[0];return{veh:v?v.name:"",fuel:v&&v.fuels[0]||"",date:today(),route:"",qty:"",price:"",total:"",odo:""}};
- const [f,setF]=useState(blank),[err,setErr]=useState("");
- useEffect(()=>{setErr("");setF(editing?{veh:editing.vehicle,fuel:editing.fuel,date:editing.date,route:editing.route,qty:editing.qty||"",price:editing.price||"",total:editing.total,odo:editing.odo||""}:blank())},[editing,CFG.vehicles.length]);
+ const [f,setF]=useState(blank),[err,setErr]=useState(""),[more,setMore]=useState(false);
+ useEffect(()=>{setErr("");setMore(!!(editing&&(editing.qty||editing.price||editing.odo)));setF(editing?{veh:editing.vehicle,fuel:editing.fuel,date:editing.date,route:editing.route,qty:editing.qty||"",price:editing.price||"",total:editing.total,odo:editing.odo||""}:blank())},[editing,CFG.vehicles.length]);
  const routes=useMemo(()=>{const c={};entries.forEach(e=>{if(e.route)c[e.route]=(c[e.route]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])},[entries]);
  const set=(k,v)=>setF(p=>{const n={...p,[k]:v};if((k==="qty"||k==="price")&&+n.qty&&+n.price)n.total=(n.qty*n.price).toFixed(2);return n});
  const fuels=vInfo(f.veh).fuels,unit=unitOf(f.fuel);
  const pick=v=>setF(p=>{const fs=vInfo(v).fuels;return{...p,veh:v,fuel:fs.includes(p.fuel)?p.fuel:fs[0]||""}});
- const submit=()=>{const total=+f.total;if(!f.veh){setErr("Add a vehicle in your Google Sheet first.");return}if(!total){setErr("Enter the total amount (or quantity and price).");return}
+ const submit=()=>{const total=+f.total;if(!f.veh){setErr("Add a vehicle in your Google Sheet first.");return}if(!total){setErr("Enter the amount (or quantity and price).");return}
   const e={vehicle:f.veh,date:f.date||today(),fuel:f.fuel,route:f.route.trim(),total};
   if(+f.odo)e.odo=+f.odo;const q=+f.qty,p=+f.price;if(q)e.qty=q;if(p)e.price=p;else if(q)e.price=+(total/q).toFixed(2);
-  onSubmit(e);setF(blank());setErr("")};
- return html`<div className="card" id="form"><div className="ch"><h2>${editing?"Edit fill-up":"Add fill-up"}</h2><p>${editing?"Update the details and save.":"Log a fuel purchase."}</p></div><div className="cc">
-  <div className="fld"><label>Vehicle</label><${Pick} opts=${CFG.vehicles.map(v=>v.name)} val=${f.veh} on=${pick} lab=${vlab}/></div>
-  <div className="two"><div className="fld"><label>Date</label><input className="inp" type="date" value=${f.date} onChange=${e=>set("date",e.target.value)}/></div>
-   <div className="fld"><label>Fuel</label>${fuels.length?html`<${Pick} opts=${fuels} val=${f.fuel} on=${v=>set("fuel",v)}/>`:html`<span className="sb">No fuel set for this vehicle</span>`}</div></div>
-  <div className="fld"><label>Trip (from → to)</label><input className="inp" value=${f.route} list="routes" placeholder="Home → Office" onChange=${e=>set("route",e.target.value)}/>
+  onSubmit(e);setF(blank());setErr("");setMore(false)};
+ return html`<div className="card" id="form"><div className="ch"><h2>${editing?"Edit fill-up":"Add fill-up"}</h2></div><div className="cc">
+  <div className="bigamt"><span>${CFG.currency}</span><input type="number" step="0.01" inputMode="decimal" placeholder="0" value=${f.total} onChange=${e=>set("total",e.target.value)}/></div>
+  <div className="fld"><label>Vehicle</label><${Chips} opts=${CFG.vehicles.map(v=>v.name)} val=${f.veh} on=${pick} lab=${vlab}/></div>
+  ${fuels.length>0&&html`<div className="fld"><label>Fuel</label><${Chips} opts=${fuels} val=${f.fuel} on=${v=>set("fuel",v)}/></div>`}
+  <div className="fld"><div className="lrow"><label>Trip (from → to)</label>${routes.length>0&&html`<${Recent} routes=${routes} on=${v=>set("route",v)}/>`}</div><input className="inp" value=${f.route} list="routes" placeholder="Home → Office" onChange=${e=>set("route",e.target.value)}/>
    <datalist id="routes">${routes.map(r=>html`<option key=${r} value=${r}></option>`)}</datalist>
-   <div className="chips">${routes.slice(0,6).map(r=>html`<button key=${r} className=${"btn sm "+(f.route===r?"":"outline")} onClick=${()=>set("route",r)}>${r}</button>`)}</div></div>
-  <div className="two"><div className="fld o"><label>Quantity${unit?" ("+unit+")":""}</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.qty} onChange=${e=>set("qty",e.target.value)}/></div>
+   </div>
+  <div className="fld"><label>Date</label><input className="inp" type="date" value=${f.date} onChange=${e=>set("date",e.target.value)}/></div>
+  <button className="more" onClick=${()=>setMore(!more)}>${more?"− Hide":"+ Add"} quantity, price & odometer</button>
+  ${more&&html`<div><div className="two"><div className="fld o"><label>Quantity${unit?" ("+unit+")":""}</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.qty} onChange=${e=>set("qty",e.target.value)}/></div>
    <div className="fld o"><label>Price${unit?" per "+unit:""}</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.price} onChange=${e=>set("price",e.target.value)}/></div></div>
-  <div className="fld o"><label>Odometer (km)</label><input className="inp" type="number" inputMode="numeric" value=${f.odo} onChange=${e=>set("odo",e.target.value)}/></div>
-  <div className="fld"><label>Total amount (${CFG.currency})</label><input className="inp" type="number" step="0.01" inputMode="decimal" value=${f.total} onChange=${e=>set("total",e.target.value)}/></div>
+   <div className="fld o"><label>Odometer (km)</label><input className="inp" type="number" inputMode="numeric" value=${f.odo} onChange=${e=>set("odo",e.target.value)}/></div></div>`}
   ${err&&html`<div className="err">${err}</div>`}
-  <button className="btn w" onClick=${submit}>${editing?"Update entry":"Save fill-up"}</button>
+  <button className="btn w" style=${{height:48}} onClick=${submit}>${editing?"Update entry":"Save fill-up"}</button>
   ${editing&&html`<button className="btn outline w" style=${{marginTop:8}} onClick=${onCancel}>Cancel</button>`}</div></div>`}
 
-function History({entries,onEdit,onDelete,exps,onEditExp,onDelExp}){
- const [view,setView]=useState("Fuel");
- const [q,setQ]=useState(""),[veh,setVeh]=useState("All"),[fuel,setFuel]=useState("All"),[sort,setSort]=useState("Newest");
+function History({entries,exps,onEdit,onDelete,onEditExp,onDelExp}){
+ const [q,setQ]=useState(""),[type,setType]=useState("All"),[veh,setVeh]=useState("All"),[sort,setSort]=useState("Newest");
  const [open,setOpen]=useState(()=>new Set([today().slice(0,7)])),[sel,setSel]=useState(null),[del,setDel]=useState(null);
+ const all=useMemo(()=>timeline(entries,exps),[entries,exps]);
  const list=useMemo(()=>{const s=q.trim().toLowerCase();
-  return entries.filter(e=>(veh==="All"||e.vehicle===veh)&&(fuel==="All"||e.fuel===fuel)&&(!s||(e.route+" "+e.vehicle+" "+e.fuel+" "+e.date).toLowerCase().includes(s)))
-   .sort((a,b)=>sort==="Highest"?b.total-a.total:sort==="Oldest"?(a.date<b.date?-1:1):(a.date<b.date?1:-1))},[entries,q,veh,fuel,sort]);
- const groups=useMemo(()=>{const m={};list.forEach(e=>{const k=e.date.slice(0,7);const g=m[k]=m[k]||{k,t:0,f:{},items:[]};g.t+=e.total;g.f[e.fuel]=(g.f[e.fuel]||0)+e.total;g.items.push(e)});
+  return all.filter(t=>(type==="All"||(type==="Fuel"?t.k==="fuel":t.k==="exp"))&&(veh==="All"||t.vehicle===veh)&&(!s||(t.title+" "+t.vehicle+" "+t.tag+" "+t.date+" "+t.meta).toLowerCase().includes(s)))
+   .sort((a,b)=>sort==="Highest"?b.amount-a.amount:sort==="Oldest"?(a.date<b.date?-1:1):(a.date<b.date?1:-1))},[all,q,type,veh,sort]);
+ const groups=useMemo(()=>{const m={};list.forEach(t=>{const k=t.date.slice(0,7);const g=m[k]=m[k]||{k,t:0,items:[]};g.t+=t.amount;g.items.push(t)});
   return Object.values(m).sort((a,b)=>sort==="Oldest"?(a.k<b.k?-1:1):(a.k<b.k?1:-1))},[list,sort]);
- const Top=html`<div className="fld"><${Seg} opts=${["Fuel","Expenses"]} val=${view} on=${setView}/></div>`;
- if(view==="Expenses")return html`<div className="card"><div className="ch"><h2>History</h2><p>Tap an entry to edit or delete it.</p></div><div className="cc">${Top}<${ExpHistory} exps=${exps} onEdit=${onEditExp} onDelete=${onDelExp}/></div></div>`;
- const filtered=q||veh!=="All"||fuel!=="All";
+ const filtered=q||type!=="All"||veh!=="All";
  const toggle=k=>setOpen(s=>{const n=new Set(s);n.has(k)?n.delete(k):n.add(k);return n});
- return html`<div className="card"><div className="ch"><h2>History</h2><p>Tap an entry to edit or delete it.</p></div><div className="cc">${Top}
-  <div className="tools"><input className="inp" type="search" placeholder="Search trip, vehicle, date…" value=${q} onChange=${e=>setQ(e.target.value)}/>
-   <${Pick} opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${vlab}/>
-   <${Pick} opts=${["All",...CFG.fuels.map(f=>f.name)]} val=${fuel} on=${setFuel}/>
-   <${Seg} opts=${["Newest","Oldest","Highest"]} val=${sort} on=${setSort}/></div>
-  <div className="sum"><span>${list.length} ${list.length===1?"entry":"entries"}</span><b>${money(list.reduce((s,e)=>s+e.total,0))}</b></div>
+ return html`<div><div className="card"><div className="cc">
+  <input className="inp" type="search" placeholder="Search trip, vehicle, category, date…" value=${q} onChange=${e=>setQ(e.target.value)}/>
+  <div className="filters" style=${{marginTop:10}}>
+   <${Dd} small title="Type" opts=${["All","Fuel","Expenses"]} val=${type} on=${setType} lab=${x=>x==="All"?"All types":x}/>
+   <${Dd} small title="Vehicle" opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${x=>x==="All"?"All vehicles":vlab(x)}/>
+   <${Dd} small title="Sort by" opts=${["Newest","Oldest","Highest"]} val=${sort} on=${setSort} lab=${x=>x==="Highest"?"Highest ₹":x}/></div>
+  <div className="sum" style=${{marginTop:12}}><span>${list.length} ${list.length===1?"entry":"entries"}</span><b>${money(list.reduce((s,t)=>s+t.amount,0))}</b></div></div></div>
   ${!groups.length&&html`<div className="empty">No entries found.</div>`}
-  ${groups.map(g=>{const o=filtered||open.has(g.k);return html`<div key=${g.k}>
-   <button className=${"gh"+(o?" o":"")} onClick=${()=>toggle(g.k)}><span className="ar">▸</span>
-    <div className="mn"><b>${mLabel(g.k)}</b><div className="sb">${g.items.length} ${g.items.length===1?"fill-up":"fill-ups"} · ${Object.keys(g.f).map(f=>f+" "+money(g.f[f])).join(" · ")}</div></div><b className="amt">${money(g.t)}</b></button>
-   ${o&&g.items.map(e=>html`<div key=${e.id}>
-    <div className=${"it"+(sel===e.id?" sel":"")} onClick=${()=>setSel(sel===e.id?null:e.id)}>
-     <div className="av" style=${tint(fcol(e.fuel))}>${vInfo(e.vehicle).icon}</div>
-     <div className="mn"><b>${e.route||e.vehicle+" fill-up"}</b><div className="sb">${fmtD(e.date)} · ${e.vehicle} · <span className="tint" style=${tint(fcol(e.fuel))}>${e.fuel}</span></div></div>
-     <div className="meta">${e.qty?num(e.qty)+" "+unitOf(e.fuel):""}${e.price?" @ "+money(e.price):""}</div>
-     <span className="amt">${money(e.total)}</span></div>
-    ${sel===e.id&&html`<div className="acts"><button className="btn outline sm" onClick=${()=>onEdit(e)}>✏️ Edit</button><button className="btn outline sm" onClick=${()=>setDel(e)}>🗑 Delete</button></div>`}</div>`)}</div>`})}
-  </div>
+  ${groups.map(g=>{const o=filtered||open.has(g.k);return html`<div className="card" key=${g.k} style=${{padding:"4px 10px 8px"}}>
+   <button className=${"gh"+(o?" o":"")} style=${{background:"transparent",margin:"4px 0"}} onClick=${()=>toggle(g.k)}><span className="ar">▸</span><div className="mn"><b>${mLabel(g.k)}</b><div className="sb">${g.items.length} ${g.items.length===1?"entry":"entries"}</div></div><b className="amt">${money(g.t)}</b></button>
+   ${o&&g.items.map(t=>html`<div key=${t.k+t.id}>
+    <div className=${"it"+(sel===t.k+t.id?" sel":"")} onClick=${()=>setSel(sel===t.k+t.id?null:t.k+t.id)}>
+     <div className="av" style=${tint(t.col)}>${vInfo(t.vehicle).icon}</div>
+     <div className="mn"><b>${t.title}</b><div className="sb">${fmtD(t.date)} · ${t.vehicle} · <span className="tint" style=${tint(t.col)}>${t.tag}</span></div></div>
+     <div className="meta">${t.meta}</div><span className="amt">${money(t.amount)}</span></div>
+    ${sel===t.k+t.id&&html`<div className="acts"><button className="btn outline sm" onClick=${()=>t.k==="fuel"?onEdit(t.raw):onEditExp(t.raw)}>✏️ Edit</button><button className="btn outline sm" onClick=${()=>setDel(t)}>🗑 Delete</button></div>`}</div>`)}</div>`})}
   ${del&&html`<div className="ov" onClick=${()=>setDel(null)}><div className="dlg" onClick=${e=>e.stopPropagation()}><h3>Delete this entry?</h3>
-   <p>${fmtD(del.date)} · ${del.vehicle} · ${money(del.total)}. This also removes it from your Google Sheet.</p>
-   <div className="df"><button className="btn outline" onClick=${()=>setDel(null)}>Cancel</button><button className="btn des" onClick=${()=>{onDelete(del);setDel(null);setSel(null)}}>Delete</button></div></div></div>`}</div>`}
+   <p>${fmtD(del.date)} · ${del.vehicle} · ${money(del.amount)}. This also removes it from your Google Sheet.</p>
+   <div className="df"><button className="btn outline" onClick=${()=>setDel(null)}>Cancel</button><button className="btn des" onClick=${()=>{del.k==="fuel"?onDelete(del.raw):onDelExp(del.raw);setDel(null);setSel(null)}}>Delete</button></div></div></div>`}</div>`}
 
-function Setup({cfg,onSave,onRefresh}){
+function Setup({cfg,onSave,onRefresh,onExport}){
  const [u,setU]=useState(cfg.url||""),[p,setP]=useState(cfg.pin||""),[cp,setCp]=useState(false);
  const url=cfg.url||(u?toUrl(u.trim()):""),id=(url.match(/macros\/s\/([^/]+)/)||[])[1];
  const link=id?location.origin+location.pathname+"?s="+id:"";
@@ -401,6 +432,7 @@ function Setup({cfg,onSave,onRefresh}){
    ${CFG.sheetUrl?html`<a className="btn outline w" href=${CFG.sheetUrl} target="_blank" rel="noopener">Open Google Sheet ↗</a>`:html`<div className="sb">Connect first to see the sheet link.</div>`}
    <div className="sb" style=${{margin:"10px 0"}}>Edit the Vehicles, Fuels and Settings tabs, then refresh. For expiry emails, run setupReminders once in Apps Script.</div>
    <button className="btn outline w" onClick=${onRefresh}>⟳ Refresh from sheet</button></div></div>
+  <div className="card"><div className="ch"><h2>Your data</h2><p>Download all fuel entries as a spreadsheet file.</p></div><div className="cc"><button className="btn outline w" onClick=${onExport}>⬇ Export fuel entries (CSV)</button></div></div>
   ${link&&html`<div className="card"><div className="ch"><h2>Share with someone</h2><p>The link includes the script URL but not the PIN.</p></div><div className="cc">
    <div className="lnk">${link}</div>
    <button className="btn outline w" onClick=${()=>{try{navigator.clipboard.writeText(link);setCp(true)}catch(e){}}}>${cp?"Copied ✓":"Copy link"}</button></div></div>`}</div>`}
@@ -410,11 +442,11 @@ function App(){
  const [conf,setConf]=useState(()=>{try{return sane(JSON.parse(localStorage.getItem("fuelconf")))}catch(e){return CFG}});
  CFG=conf;
  const [docs,setDocs]=useState(()=>{try{return cleanDocs(JSON.parse(localStorage.getItem("fuel_docs")||"[]"))}catch(e){return[]}}),[docForm,setDocForm]=useState(null);
- const [exps,setExps]=useState(()=>lc("fuel_exps",cleanExp)),[svc,setSvc]=useState(()=>lc("fuel_svc",cleanSvc)),[editExp,setEditExp]=useState(null),[kind,setKind]=useState("Fuel"),[svcForm,setSvcForm]=useState(null),[svcDone,setSvcDone]=useState(null),[hv,setHv]=useState("Overview");
+ const [exps,setExps]=useState(()=>lc("fuel_exps",cleanExp)),[svc,setSvc]=useState(()=>lc("fuel_svc",cleanSvc)),[editExp,setEditExp]=useState(null),[kind,setKind]=useState("Fuel"),[svcForm,setSvcForm]=useState(null),[svcDone,setSvcDone]=useState(null),[hv,setHv]=useState("Overview"),[addOpen,setAddOpen]=useState(false);
  const [st,setSt]=useState({t:"Loading…",k:"load"}),[cfg,setCfg]=useState(cfgGet),[editing,setEditing]=useState(null),[toast,setToast]=useState("");
  const [tab,setTab]=useState(()=>{const c=cfgGet();return c.url&&c.pin?"home":"set"});
- const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("fueltheme")}catch(e){}return matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"});
- useEffect(()=>{document.documentElement.dataset.theme=theme||"light";try{localStorage.setItem("fueltheme",theme)}catch(e){}},[theme]);
+ const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("fueltheme2")||"dark"}catch(e){return"dark"}});
+ useEffect(()=>{document.documentElement.dataset.theme=theme||"light";try{localStorage.setItem("fueltheme2",theme)}catch(e){}},[theme]);
  useEffect(()=>{document.title=conf.title},[conf.title]);
  const flash=t=>{setToast(t);clearTimeout(window.__t);window.__t=setTimeout(()=>setToast(""),2500)};
  const keep=r=>{setEntries(r.entries);if(r.docs){setDocs(r.docs);try{localStorage.setItem("fuel_docs",JSON.stringify(r.docs))}catch(e){}}if(r.exps){setExps(r.exps);setSvc(r.svc||[]);try{localStorage.setItem("fuel_exps",JSON.stringify(r.exps));localStorage.setItem("fuel_svc",JSON.stringify(r.svc||[]))}catch(e){}}if(r.config){const sc=sane(r.config);setConf(sc);try{localStorage.setItem("fuelconf",JSON.stringify(sc))}catch(e){}}try{localStorage.setItem("fuel",JSON.stringify(r.entries))}catch(e){}};
@@ -435,26 +467,31 @@ function App(){
  const delSvc=d=>{setSvc(l=>l.filter(o=>o.id!==d.id));run("svcDelete",{id:d.id},"Service item deleted")};
  const doneSvc=async({s,date,odo,cost})=>{setSvcDone(null);const u={...s,last:date,lastOdo:+odo||s.lastOdo};setSvc(l=>l.map(o=>o.id===u.id?u:o));await run("svcUpdate",u,"Marked as done ✓");
   if(+cost>0)await run("expAdd",{id:mid("x"),vehicle:s.vehicle,date,category:"Service",desc:s.item,amount:+cost,odo:+odo||0,vendor:""},"Done · cost added to expenses")};
- const editExpense=e=>{setEditExp(e);setKind("Expense");setTab("add");window.scrollTo({top:0,behavior:"smooth"})};
- const edit=e=>{setEditing(e);setKind("Fuel");setTab("add");window.scrollTo({top:0,behavior:"smooth"})};
+ const editExpense=e=>{setEditExp(e);setKind("Expense");setAddOpen(true);window.scrollTo({top:0,behavior:"smooth"})};
+ const edit=e=>{setEditing(e);setKind("Fuel");setAddOpen(true);window.scrollTo({top:0,behavior:"smooth"})};
  const save=c=>{try{localStorage.setItem("fuelcfg",JSON.stringify(c))}catch(e){}setCfg(c);load(c);if(c.url&&c.pin)setTab("home")};
  const exportCsv=()=>{const rows=[["Date","Vehicle","Fuel","Trip","Qty","Price/unit","Total"],...entries.map(e=>[e.date,e.vehicle,e.fuel,e.route,e.qty||"",e.price||"",e.total])];
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="fuel-expenses.csv";a.click()};
  const sec=t=>"sec"+(tab===t?" act":"");
+ const nav=[["home","🏠","Home"],["hist","🧾","History"],["+","",""],["garage","🚘","Garage"],["set","⚙️","Settings"]];
+ const closeAdd=()=>{setAddOpen(false);setEditing(null);setEditExp(null)};
  return html`<div>
-  <header className="top"><div className="brand">⛽ ${conf.title}</div><div className="sync"><span className=${"dot "+st.k}></span>${st.t}</div>
+  <header className="top"><div className="brand">⛽ ${conf.title}</div>
+   <nav className="bottom">${nav.map(([t,i,l])=>t==="+"?html`<button key=${t} className="fab" aria-label="Add entry" onClick=${()=>{setEditing(null);setEditExp(null);setAddOpen(true)}}><span>+</span>Add</button>`:html`<button key=${t} className=${tab===t?"on":""} onClick=${()=>{setTab(t);window.scrollTo({top:0})}}><span>${i}</span>${l}</button>`)}</nav>
+   <div className="sync"><span className=${"dot "+st.k}></span>${st.t}</div>
    <button className="btn outline ic" title="Refresh" onClick=${()=>load()}>⟳</button>
-   <button className="btn outline ic" title="Export CSV" onClick=${exportCsv}>⬇</button>
    <button className="btn outline ic" title="Theme" onClick=${()=>setTheme(theme==="dark"?"light":"dark")}>${theme==="dark"?"☀️":"🌙"}</button></header>
   <div className="wrap"><div className="layout">
-   <div className="col l"><div className=${sec("add")}><div style=${{marginBottom:12}}><${Seg} opts=${["Fuel","Expense"]} val=${kind} on=${setKind}/></div>${kind==="Fuel"?html`<${Form} entries=${entries} editing=${editing} onSubmit=${submit} onCancel=${()=>setEditing(null)}/>`:html`<${ExpForm} editing=${editExp} onSubmit=${saveExp} onCancel=${()=>setEditExp(null)}/>`}</div>
-    <div className=${sec("set")}><${Setup} cfg=${cfg} onSave=${save} onRefresh=${()=>load()}/></div></div>
-   <div className="col"><div className=${sec("home")}><div className="noprint" style=${{marginBottom:12}}><${Seg} opts=${["Overview","Reports"]} val=${hv} on=${setHv}/></div>${hv==="Overview"?html`<${Dash} entries=${entries} docs=${docs} exps=${exps}/>`:html`<${Reports} entries=${entries} exps=${exps} docs=${docs}/>`}</div>
+   <div className="col l"><div className=${"addwrap"+(addOpen?" open":"")}><div className="bd" onClick=${closeAdd}></div><div className="pn"><div className="grab"></div>
+    <div className="fld"><${Seg} opts=${["Fuel","Expense"]} val=${kind} on=${setKind}/></div>
+    ${kind==="Fuel"?html`<${Form} entries=${entries} editing=${editing} onSubmit=${e=>{submit(e);setAddOpen(false)}} onCancel=${closeAdd}/>`:html`<${ExpForm} editing=${editExp} onSubmit=${e=>{saveExp(e);setAddOpen(false)}} onCancel=${closeAdd}/>`}</div></div></div>
+   <div className="col">
+    <div className=${sec("home")}><div className="noprint" style=${{marginBottom:12}}><${Seg} opts=${["Overview","Reports"]} val=${hv} on=${setHv}/></div>${hv==="Overview"?html`<${Dash} entries=${entries} docs=${docs} exps=${exps} svc=${svc} goHist=${()=>setTab("hist")}/>`:html`<${Reports} entries=${entries} exps=${exps} docs=${docs}/>`}</div>
+    <div className=${sec("hist")}><${History} entries=${entries} exps=${exps} onEdit=${edit} onDelete=${del} onEditExp=${editExpense} onDelExp=${delExp}/></div>
     <div className=${sec("garage")}><${Garage} entries=${entries} exps=${exps} svc=${svc} onSvcAdd=${i=>setSvcForm(i)} onSvcEdit=${d=>setSvcForm(d)} onSvcDel=${delSvc} onSvcDone=${(s,odo)=>setSvcDone({s,odo})} docs=${docs} onAdd=${i=>setDocForm(i)} onEdit=${d=>setDocForm(d)} onDelete=${delDoc}/></div>
-    <div className=${sec("hist")}><${History} entries=${entries} onEdit=${edit} onDelete=${del} exps=${exps} onEditExp=${editExpense} onDelExp=${delExp}/></div></div>
+    <div className=${sec("set")}><${Setup} cfg=${cfg} onSave=${save} onRefresh=${()=>load()} onExport=${exportCsv}/></div></div>
   </div></div>
-  <nav className="bottom">${[["home","📊","Overview"],["add","➕","Add"],["hist","🧾","History"],["garage","🚘","Garage"],["set","⚙️","Settings"]].map(([t,i,l])=>html`<button key=${t} className=${tab===t?"on":""} onClick=${()=>setTab(t)}><span>${i}</span>${l}</button>`)}</nav>
   ${svcForm&&html`<${SvcForm} init=${svcForm} onSave=${saveSvc} onClose=${()=>setSvcForm(null)}/>`}
   ${svcDone&&html`<${SvcDone} init=${svcDone} onSave=${doneSvc} onClose=${()=>setSvcDone(null)}/>`}
   ${docForm&&html`<${DocForm} init=${docForm} onSave=${saveDoc} onClose=${()=>setDocForm(null)}/>`}
