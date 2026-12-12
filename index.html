@@ -111,8 +111,16 @@ body{font-size:15px}.btn{background:var(--acc);color:var(--accf)}.btn.outline{ba
 .lnkbtn{background:none;border:none;color:var(--acc);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;padding:0}
 .tint{background:none!important;padding:0!important;border-radius:0!important;font-weight:600;white-space:nowrap}.tint::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
 @media(min-width:900px){.ov.sheetov{place-items:center}.sheet{border-radius:16px;border-bottom:1px solid var(--bd)}}
+.two>*,.grid4>*{min-width:0}
+.vst div:last-child:nth-child(odd){grid-column:1/-1}
+.brand{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top{gap:2px}.sync{font-size:.78rem;margin-right:4px}
+.ib{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:10px;border:none;background:transparent;color:var(--mfg);cursor:pointer;padding:0}.ib:hover{background:var(--mut);color:var(--fg)}
+.ib.spin svg{animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#root{padding:0!important;margin:0!important;width:100%}.wrap{overflow-x:clip}
+.two>*{min-width:0}
+.dr2{padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}.dr2.past{opacity:.55}.dr2 .r1{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:2px}.dr2 .r1 b{min-width:0}.dr2 .tint{text-align:right;font-size:.85rem}
 </style></head><body>
-<div id="root" style="padding:16px">Loading…</div>
+<div id="root"><p style="padding:16px;color:#8b98a8">Loading…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
@@ -176,11 +184,13 @@ async function api(c,action,entry){
  if(!c.url)throw "no_cfg";
  const r=action==="list"?await fetch(c.url+"?pin="+encodeURIComponent(c.pin||"")):await fetch(c.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pin:c.pin,action,entry})});
  const j=await r.json();if(j.error)throw j.error;return{entries:clean(j.entries),config:j.config,docs:j.docs?cleanDocs(j.docs):null,exps:j.exps?cleanExp(j.exps):null,svc:j.svc?cleanSvc(j.svc):null}}
+const ico=p=>html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML=${{__html:p}}></svg>`;
+const ICO={refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'};
 const Seg=({opts,val,on,lab})=>html`<div className="tabs">${opts.map(o=>html`<button key=${o} className=${val===o?"on":""} onClick=${()=>on(o)}>${lab?lab(o):o}</button>`)}</div>`;
-const Pick=p=>p.opts.length>8?html`<select className="inp" value=${p.val} onChange=${e=>p.on(e.target.value)}>${p.opts.map(o=>html`<option key=${o} value=${o}>${p.lab?p.lab(o):o}</option>`)}</select>`:html`<${Seg} ...${p}/>`;
+const Pick=p=>p.opts.length>4?html`<${Dd} opts=${p.opts} val=${p.val} on=${p.on} lab=${p.lab} title=${p.title}/>`:p.opts.length>99?html`<select className="inp" value=${p.val} onChange=${e=>p.on(e.target.value)}>${p.opts.map(o=>html`<option key=${o} value=${o}>${p.lab?p.lab(o):o}</option>`)}</select>`:html`<${Seg} ...${p}/>`;
 const vlab=v=>v==="All"?"All":vInfo(v).icon+" "+v;
 
-const Chips=({opts,val,on,lab,title})=>opts.length>6?html`<${Dd} opts=${opts} val=${val} on=${on} lab=${lab} title=${title}/>`:html`<${Seg} opts=${opts} val=${val} on=${on} lab=${lab}/>`;
+const Chips=({opts,val,on,lab,title})=>opts.length>4?html`<${Dd} opts=${opts} val=${val} on=${on} lab=${lab} title=${title}/>`:html`<${Seg} opts=${opts} val=${val} on=${on} lab=${lab}/>`;
 function Sheet({title,opts,val,on,lab,onClose}){return html`<div className="ov sheetov" onClick=${onClose}><div className="sheet" onClick=${e=>e.stopPropagation()}><div className="grab"></div><h3>${title||"Choose"}</h3>
  ${opts.map(x=>html`<button key=${x} className=${"opt"+(x===val?" on":"")} onClick=${()=>{on(x);onClose()}}><span>${lab?lab(x):x}</span>${x===val?"✓":""}</button>`)}</div></div>`}
 function Dd({opts,val,on,lab,title,small}){const [o,setO]=useState(false);
@@ -232,8 +242,7 @@ function Reports({entries,exps,docs}){
  const S=(l,v,sub)=>html`<div className="card stat"><small>${l}</small><b>${v}</b>${sub}</div>`,sb=t=>html`<span className="sb">${t}</span>`;
  return html`<div id="report">
   <div className="card"><div className="ch"><h2>Vehicle expense report · ${yr}</h2><p>${CFG.title} · ${veh==="All"?"All vehicles":veh}</p></div><div className="cc noprint">
-   <div className="two"><div className="fld"><label>Year</label><select className="inp" value=${yr} onChange=${e=>setYr(e.target.value)}>${years.map(y=>html`<option key=${y}>${y}</option>`)}</select></div>
-    <div className="fld"><label>Vehicle</label><${Pick} opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${vlab}/></div></div>
+   <div className="two"><div className="fld"><label>Year</label><${Dd} title="Year" opts=${years} val=${yr} on=${setYr}/></div><div className="fld"><label>Vehicle</label><${Dd} title="Vehicle" opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${x=>x==="All"?"All vehicles":vlab(x)}/></div></div>
    <div className="two"><button className="btn outline" onClick=${csv}>⬇ CSV</button><button className="btn" onClick=${()=>window.print()}>🖨 Print / PDF</button></div></div></div>
   <div className="grid4">
    ${S("Total cost",money(A.T),delta===null?sb("No data for "+(+yr-1)):html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#34d399")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs ${+yr-1}</span>`)}
@@ -311,16 +320,16 @@ function Garage({docs,onAdd,onEdit,onDelete,entries,exps,svc,onSvcAdd,onSvcEdit,
      <div className="vst">${[["Odometer",st.odo?num(st.odo)+" km":"—"],...Object.keys(st.mil).map(f=>["Mileage · "+f,num(st.mil[f].km/st.mil[f].q)+" km/"+(unitOf(f)||"unit")]),["Fuel cost / km",st.cpk?money(st.cpk):"—"],["Lifetime cost",money(st.life)]].map(([l,x])=>html`<div key=${l}><small>${l}</small><b>${x}</b></div>`)}</div>
      <div className="sec-h"><b>Service schedule</b><button className="btn outline sm" onClick=${()=>onSvcAdd({vehicle:v.name})}>+ Add</button></div>
      ${!sv.length&&html`<div className="sb">No service items yet. Add oil change, general service, tyres…</div>`}
-     ${sv.map(x=>{const d=svcDue(x,st.odo);return html`<div key=${x.id}><div className="drow" style=${{cursor:"pointer"}} onClick=${()=>setSelS(selS===x.id?null:x.id)}>
-       <div className="mn"><b>${x.item}</b><div className="sb">${[x.everyKm?"every "+num(x.everyKm)+" km":"",x.everyMonths?"every "+x.everyMonths+" mo":""].filter(Boolean).join(" / ")}${x.last?" · last "+fmtD(x.last):""}</div></div>
-       <span className="tint" style=${tint(d.c)}>${d.t}</span></div>
+     ${sv.map(x=>{const d=svcDue(x,st.odo);return html`<div key=${x.id}><div className="dr2" onClick=${()=>setSelS(selS===x.id?null:x.id)}>
+       <div className="r1"><b>${x.item}</b><span className="tint" style=${tint(d.c)}>${d.t}</span></div>
+       <div className="sb">${[x.everyKm?"every "+num(x.everyKm)+" km":"",x.everyMonths?"every "+x.everyMonths+" mo":"",x.last?"last done "+fmtD(x.last):""].filter(Boolean).join(" · ")}</div></div>
       ${selS===x.id&&html`<div className="acts" style=${{paddingLeft:0}}><button className="btn outline sm" onClick=${()=>onSvcDone(x,st.odo)}>✅ Done</button><button className="btn outline sm" onClick=${()=>onSvcEdit(x)}>✏️ Edit</button><button className="btn outline sm" onClick=${()=>{if(confirm("Delete this service item?"))onSvcDel(x)}}>🗑 Delete</button></div>`}</div>`})}
      <div className="sec-h"><b>Documents</b></div></div>`})()}
     ${!list.length&&html`<div className="sb">No documents added yet.</div>`}
     ${list.map(d=>{const c=cur.has(d.id),s=dstat(dleft(d.expiry));return html`<div key=${d.id}>
-     <div className=${"drow"+(c?"":" past")} style=${{cursor:"pointer"}} onClick=${()=>setSel(sel===d.id?null:d.id)}>
-      <div className="mn"><b>${d.type}</b><div className="sb">${[d.number,d.provider].filter(Boolean).join(" · ")||"—"} · expires ${fmtD(d.expiry)} ${d.expiry.slice(0,4)}${d.cost?" · "+money(d.cost):""}</div></div>
-      ${c?html`<span className="tint" style=${tint(s.c)}>${s.t}</span>`:html`<span className="badge">Past</span>`}</div>
+     <div className=${"dr2"+(c?"":" past")} onClick=${()=>setSel(sel===d.id?null:d.id)}>
+      <div className="r1"><b>${d.type}</b>${c?html`<span className="tint" style=${tint(s.c)}>${s.t}</span>`:html`<span className="badge">Past</span>`}</div>
+      <div className="sb">${[d.number,d.provider].filter(Boolean).join(" · ")||"—"} · expires ${fmtD(d.expiry)} ${d.expiry.slice(0,4)}${d.cost?" · "+money(d.cost):""}</div></div>
      ${sel===d.id&&html`<div className="acts" style=${{paddingLeft:0,flexWrap:"wrap"}}>
       ${c&&html`<button className="btn outline sm" onClick=${()=>onAdd({vehicle:d.vehicle,type:d.type,provider:d.provider,number:d.number})}>🔄 Renew</button>`}
       <button className="btn outline sm" onClick=${()=>onEdit(d)}>✏️ Edit</button>
@@ -451,9 +460,9 @@ function App(){
  const flash=t=>{setToast(t);clearTimeout(window.__t);window.__t=setTimeout(()=>setToast(""),2500)};
  const keep=r=>{setEntries(r.entries);if(r.docs){setDocs(r.docs);try{localStorage.setItem("fuel_docs",JSON.stringify(r.docs))}catch(e){}}if(r.exps){setExps(r.exps);setSvc(r.svc||[]);try{localStorage.setItem("fuel_exps",JSON.stringify(r.exps));localStorage.setItem("fuel_svc",JSON.stringify(r.svc||[]))}catch(e){}}if(r.config){const sc=sane(r.config);setConf(sc);try{localStorage.setItem("fuelconf",JSON.stringify(sc))}catch(e){}}try{localStorage.setItem("fuel",JSON.stringify(r.entries))}catch(e){}};
  const load=async(c=cfg)=>{if(!c.url||!c.pin){setSt({t:"Not connected",k:"err"});return}
-  setSt({t:"Syncing…",k:"load"});try{keep(await api(c,"list"));setSt({t:"Synced with Google Sheet",k:"ok"})}catch(x){setSt({t:x==="bad_pin"?"Wrong PIN":"Offline – saved copy",k:"err"})}};
+  setSt({t:"Syncing…",k:"load"});try{keep(await api(c,"list"));setSt({t:"Synced",k:"ok"})}catch(x){setSt({t:x==="bad_pin"?"Wrong PIN":"Offline",k:"err"})}};
  useEffect(()=>{load()},[]);
- const run=async(action,entry,ok)=>{setSt({t:"Saving…",k:"load"});try{keep(await api(cfg,action,entry));setSt({t:"Synced with Google Sheet",k:"ok"});flash(ok)}catch(x){flash(x==="bad_pin"?"Wrong PIN":"Couldn't save – check connection");load()}};
+ const run=async(action,entry,ok)=>{setSt({t:"Saving…",k:"load"});try{keep(await api(cfg,action,entry));setSt({t:"Synced",k:"ok"});flash(ok)}catch(x){flash(x==="bad_pin"?"Wrong PIN":"Couldn't save – check connection");load()}};
  const submit=e=>{
   if(editing){const u={...e,id:editing.id};setEntries(l=>l.map(o=>o.id===u.id?u:o));setEditing(null);run("update",u,"Entry updated ✓")}
   else{const n={...e,id:"e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};setEntries(l=>[...l,n]);run("add",n,"Fill-up saved ✓")}};
@@ -479,9 +488,9 @@ function App(){
  return html`<div>
   <header className="top"><div className="brand">⛽ ${conf.title}</div>
    <nav className="bottom">${nav.map(([t,i,l])=>t==="+"?html`<button key=${t} className="fab" aria-label="Add entry" onClick=${()=>{setEditing(null);setEditExp(null);setAddOpen(true)}}><span>+</span>Add</button>`:html`<button key=${t} className=${tab===t?"on":""} onClick=${()=>{setTab(t);window.scrollTo({top:0})}}><span>${i}</span>${l}</button>`)}</nav>
-   <div className="sync"><span className=${"dot "+st.k}></span>${st.t}</div>
-   <button className="btn outline ic" title="Refresh" onClick=${()=>load()}>⟳</button>
-   <button className="btn outline ic" title="Theme" onClick=${()=>setTheme(theme==="dark"?"light":"dark")}>${theme==="dark"?"☀️":"🌙"}</button></header>
+   <div className="sync" title=${st.k==="ok"?"Synced with Google Sheet":st.t}><span className=${"dot "+st.k}></span>${st.t}</div>
+   <button className=${"ib"+(st.k==="load"?" spin":"")} title="Refresh" aria-label="Refresh" onClick=${()=>load()}>${ico(ICO.refresh)}</button>
+   <button className="ib" title="Switch theme" aria-label="Switch theme" onClick=${()=>setTheme(theme==="dark"?"light":"dark")}>${ico(theme==="dark"?ICO.sun:ICO.moon)}</button></header>
   <div className="wrap"><div className="layout">
    <div className="col l"><div className=${"addwrap"+(addOpen?" open":"")}><div className="bd" onClick=${closeAdd}></div><div className="pn"><div className="grab"></div>
     <div className="fld"><${Seg} opts=${["Fuel","Expense"]} val=${kind} on=${setKind}/></div>
