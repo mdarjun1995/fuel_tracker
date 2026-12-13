@@ -119,13 +119,25 @@ body{font-size:15px}.btn{background:var(--acc);color:var(--accf)}.btn.outline{ba
 #root{padding:0!important;margin:0!important;width:100%}.wrap{overflow-x:clip}
 .two>*{min-width:0}
 .dr2{padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}.dr2.past{opacity:.55}.dr2 .r1{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:2px}.dr2 .r1 b{min-width:0}.dr2 .tint{text-align:right;font-size:.85rem}
+.vrow{display:flex;gap:10px;align-items:center;margin-bottom:12px}.mic{flex:none;width:44px;height:44px;border-radius:99px;border:1px solid var(--bd);background:var(--mut);font-size:1.2rem;cursor:pointer}.mic.on{background:var(--acc);border-color:var(--acc);animation:pl 1s infinite}
+.vtxt{font-size:1.3rem;font-weight:600;min-height:64px;margin:6px 0;word-break:break-word}
+.bottom{grid-template-columns:repeat(4,1fr)}
+.fab2{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:30;width:60px;height:60px;border-radius:20px;border:none;background:var(--acc);color:var(--accf);font-size:2.3rem;font-weight:300;line-height:1;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:grid;place-items:center;padding:0}
+.fab2 i{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:99px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);font-style:normal;font-size:.75rem;display:grid;place-items:center}.fab2:active{transform:scale(.95)}
+.wave{display:flex;gap:5px;align-items:center;justify-content:center;height:46px;margin:4px 0}.wave i{width:5px;height:12px;border-radius:3px;background:var(--acc);animation:wv 1s ease-in-out infinite}.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
+@keyframes wv{50%{height:40px}}
+.vans{font-size:1.05rem;line-height:1.6;margin:10px 0 18px}.vlines{margin:8px 0 14px}.vlines .drow{padding:8px 0}
+@media(min-width:900px){.fab2{bottom:28px;right:28px}}
+.pn.fresh{pointer-events:none}
+.fab2 i{background:linear-gradient(135deg,#8b5cf6,#ec4899)!important;color:#fff!important;border:2px solid var(--bg)!important;width:26px!important;height:26px!important;right:-6px!important;bottom:-6px!important}
+.mic{color:#c4b5fd}.mic.on{color:var(--accf)}
 </style></head><body>
 <div id="root"><p style="padding:16px;color:#8b98a8">Loading…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
 <script>
-const {useState,useEffect,useMemo}=React;
+const {useState,useEffect,useMemo,useRef}=React;
 const html=htm.bind(React.createElement);
 // Optional: paste your Apps Script URL here so users only enter the PIN. Leave "" to use ?s=ID links or the setup screen.
 const SCRIPT_URL="";
@@ -191,6 +203,210 @@ const Pick=p=>p.opts.length>4?html`<${Dd} opts=${p.opts} val=${p.val} on=${p.on}
 const vlab=v=>v==="All"?"All":vInfo(v).icon+" "+v;
 
 const Chips=({opts,val,on,lab,title})=>opts.length>4?html`<${Dd} opts=${opts} val=${val} on=${on} lab=${lab} title=${title}/>`:html`<${Seg} opts=${opts} val=${val} on=${on} lab=${lab}/>`;
+
+const W1={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const NW=Object.keys(W1).join("|");
+const w2n=t=>t.replace(new RegExp("\\b(?:(?:"+NW+"|hundred|thousand|and)\\s+)*(?:"+NW+"|hundred|thousand)\\b","g"),m=>{let tot=0,cur=0;m.split(/\s+/).forEach(w=>{if(w in W1)cur+=W1[w];else if(w==="hundred")cur=(cur||1)*100;else if(w==="thousand"){tot+=(cur||1)*1000;cur=0}});return " "+(tot+cur)+" "});
+const lev=(a,b)=>{const m=[];for(let i=0;i<=a.length;i++)m[i]=[i];for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]};
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const capw=x=>x.trim().replace(/\b\w/g,c=>c.toUpperCase());
+const SYN=[["servic","service"],["repair","repair"],["tyre|tire","tyre"],["batter","batter"],["toll|fastag|fast tag","toll"],["park","park"],["challan","challan"],["wash","wash"],["accessor","accessor"],["\\bemi\\b","emi"]];
+function parseVoice(raw){
+ let t=" "+w2n(raw.toLowerCase().replace(/(\d),(?=\d{3})/g,"$1").replace(/₹/g," rs ").replace(/[,]/g," "))+" ";
+ const o={raw},cut=x=>{t=t.replace(x," ")};let m;
+ const dt=new Date();
+ if(/day before yesterday/.test(t)){dt.setDate(dt.getDate()-2);cut(/day before yesterday/)}
+ else if(/\byesterday\b/.test(t)){dt.setDate(dt.getDate()-1);cut(/\byesterday\b/)}
+ else if(m=t.match(/(\d+)\s+days?\s+ago/)){dt.setDate(dt.getDate()-(+m[1]));cut(m[0])}
+ else if(m=t.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)){
+  const mo=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2]);const d2=new Date(dt.getFullYear(),mo,+m[1]);if(d2>dt)d2.setFullYear(d2.getFullYear()-1);dt.setTime(d2.getTime());cut(m[0])}
+ cut(/\btoday\b/);o.date=ymd(dt);
+ if(m=t.match(/\bfrom\s+([a-z][a-z ]*?)\s+to\s+([a-z][a-z ]*?)(?=\s+(?:for|on|at|with|rs|rupees?|petrol|cng|diesel|yesterday|today)\b|\s+\d|\s*$)/)){o.route=capw(m[1])+" → "+capw(m[2]);cut(m[0])}
+ if(m=t.match(/(?:(?:at|@|price|rate)\s*)?(?:rs\.?\s*)?(\d+(?:\.\d+)?)\s*(?:rs|rupees?)?\s*(?:per|\/|a)\s*(?:kg|kgs|kilo|litre|liter|ltr|l)\b/)){o.price=+m[1];cut(m[0])}
+ if(m=t.match(/(\d+(?:\.\d+)?)\s*(?:kg|kgs|kilos?|kilograms?|litres?|liters?|ltrs?|l)\b/)){o.qty=+m[1];cut(m[0])}
+ if(o.qty&&!o.price&&(m=t.match(/(?:at|@|price|rate)\s*(?:rs\.?\s*)?(\d+(?:\.\d+)?)/))){o.price=+m[1];cut(m[0])}
+ if(m=t.match(/(?:odometer|odo|meter|reading)\s*(?:reading\s*)?(?:is|at|was)?\s*(\d{3,7})/)||t.match(/(\d{3,7})\s*(?:km|kms|kilometers?|kilometres?)\b/)){o.odo=+m[1];cut(m[0])}
+ if(m=t.match(/(\d+(?:\.\d+)?)\s*(?:rs|rupees?|inr)\b/)||t.match(/\b(?:rs|rupees?|inr)\.?\s*(\d+(?:\.\d+)?)/)){o.total=+m[1];cut(m[0])}
+ else{const n=t.match(/\d+(?:\.\d+)?/);if(n)o.total=+n[0]}
+ if(!o.total&&o.qty&&o.price)o.total=+(o.qty*o.price).toFixed(2);
+ const words=t.split(/[^a-z0-9]+/).filter(Boolean);let bd=9;
+ CFG.vehicles.forEach(v=>{const n=v.name.toLowerCase();if(t.includes(n)){o.vehicle=v.name;bd=0}else if(n.length>=4)words.forEach(w=>{if(w.length>=4){const d=lev(w,n);if(d<=1&&d<bd){o.vehicle=v.name;bd=d}}})});
+ CFG.fuels.forEach(f=>{if(t.includes(f.name.toLowerCase()))o.fuel=f.name});
+ let cat=null;SYN.forEach(([re,stem])=>{if(!cat&&new RegExp(re).test(t))cat=CFG.expCats.find(c=>c.toLowerCase().includes(stem))||null});
+ if(!cat)cat=CFG.expCats.find(c=>t.includes(c.toLowerCase()))||null;
+ if(!o.fuel&&(cat||/\bexpense\b/.test(t))){o.kind="Expense";o.category=cat||(CFG.expCats.includes("Other")?"Other":CFG.expCats[0]);o.desc=raw.trim().slice(0,80)}
+ else o.kind="Fuel";
+ return o}
+
+function VoiceBtn({onParsed}){
+ const [st,setSt]=useState("idle"),[txt,setTxt]=useState(""),[err,setErr]=useState(""),[rec,setRec]=useState(null);
+ const start=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){setErr("Voice input isn't supported in this browser. Please use Chrome.");setSt("err");return}
+  let last="",done=false;const rc=new SR();
+  try{rc.lang=localStorage.getItem("fuelvlang")||"en-IN"}catch(e){rc.lang="en-IN"}
+  rc.interimResults=true;rc.continuous=false;rc.maxAlternatives=1;
+  const finish=()=>{if(done)return;done=true;setSt("idle");setRec(null);if(last.trim())onParsed(last.trim())};
+  rc.onresult=e=>{let x="";for(let i=0;i<e.results.length;i++)x+=e.results[i][0].transcript;last=x;setTxt(x);if(e.results[e.results.length-1].isFinal)finish()};
+  rc.onerror=e=>{done=true;setRec(null);if(e.error==="aborted"){setSt("idle");return}
+   setErr(e.error==="not-allowed"||e.error==="service-not-allowed"?"Microphone access is blocked. Allow it in your browser's site settings.":e.error==="no-speech"?"Didn't hear anything. Please try again.":"Voice error: "+e.error);setSt("err")};
+  rc.onend=()=>{if(!done)finish()};
+  setTxt("");setErr("");try{rc.start();setRec(rc);setSt("on")}catch(x){setErr("Couldn't start the microphone.");setSt("err")}};
+ const stop=()=>{if(rec)rec.stop();else setSt("idle")};
+ return html`<div><button className=${"mic"+(st==="on"?" on":"")} title="Speak an entry" aria-label="Voice input" onClick=${start}><${VIcon} s=${20}/></button>
+  ${st!=="idle"&&html`<div className="ov sheetov" onClick=${()=>{if(rec)rec.abort();setSt("idle")}}><div className="sheet" onClick=${e=>e.stopPropagation()}><div className="grab"></div>
+   ${st==="on"?html`<h3>Listening…</h3><div className="vtxt">${txt||"Say it like: “Petrol 500 for Shine yesterday”"}</div>
+    <div className="sb" style=${{margin:"6px 0 14px"}}>Try: “Service 1200 Altroz odometer 22000” or “CNG 9 kg 946 rupees from home to Pune”</div><button className="btn w" onClick=${stop}>Done</button>`
+   :html`<h3>Voice input</h3><div className="err">${err}</div><button className="btn w" onClick=${()=>setSt("idle")}>Close</button>`}</div></div>`}</div>`}
+const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+const MRE="jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?";
+const HELP="I can add entries (“Petrol 500 for Shine yesterday”), answer questions (“How much did I spend last month?”, “When does insurance expire for Altroz?”, “When is the next service due?”, “What is the mileage of Altroz?”, “What was my last fill-up?”), mark services done (“Oil change done for Altroz at 22500 km”), open screens (“Open garage”), and switch dark or light mode.";
+const sumA=(l,k)=>l.reduce((s,e)=>s+e[k],0);
+const relDay=d=>{const n=-dleft(d);return n===0?"today":n===1?"yesterday":n>1&&n<31?n+" days ago":fmtD(d)+" "+d.slice(0,4)};
+const findCat=t=>{let cat=null;SYN.forEach(([re,stem])=>{if(!cat&&new RegExp(re).test(t))cat=CFG.expCats.find(c=>c.toLowerCase().includes(stem))||null});return cat||CFG.expCats.find(c=>t.includes(c.toLowerCase()))||null};
+const docTypeOf=t=>{let ty=null;[["puc|pollution|emission","puc"],["insurance|policy","insurance"],["\\brc\\b|registration","registration"],["fitness","fitness"],["road tax","road tax"],["permit","permit"],["fastag|fast tag","fastag"],["licen[cs]e","licence"]].forEach(([re,stem])=>{if(!ty&&new RegExp(re).test(t))ty=CFG.docTypes.find(x=>x.toLowerCase().includes(stem))||null});return ty||CFG.docTypes.find(x=>t.includes(x.toLowerCase()))||null};
+function periodOf(t){
+ const now=new Date(),cm=ymd(now).slice(0,7);let [y,m]=cm.split("-").map(Number);
+ if(/\b(all time|overall|ever|so far|lifetime|in total)\b/.test(t))return{label:"in total",f:()=>true};
+ if(/\btoday\b/.test(t)){const d=ymd(now);return{label:"today",f:x=>x===d}}
+ if(/\byesterday\b/.test(t)){const a=new Date();a.setDate(a.getDate()-1);const k=ymd(a);return{label:"yesterday",f:x=>x===k}}
+ if(/\b(this|last|past)\s+week\b/.test(t)){const a=new Date();a.setDate(a.getDate()-7);const k=ymd(a);return{label:"in the last 7 days",f:x=>x>=k}}
+ if(/\blast year\b/.test(t))return{label:"last year",f:x=>x.slice(0,4)===String(y-1)};
+ if(/\bthis year\b/.test(t))return{label:"this year",f:x=>x.slice(0,4)===String(y)};
+ if(/\blast month\b/.test(t)){let pm=m-1,py=y;if(pm===0){pm=12;py--}const k=py+"-"+String(pm).padStart(2,"0");return{label:"last month",f:x=>x.slice(0,7)===k}}
+ const mm=t.match(new RegExp("\\b("+MRE+")\\b(?:\\s+(20\\d\\d))?"));
+ if(mm){const mo=MON.indexOf(mm[1].slice(0,3))+1;let yy=mm[2]?+mm[2]:y;if(!mm[2]&&mo>m)yy=y-1;const k=yy+"-"+String(mo).padStart(2,"0");return{label:"in "+MN[mo-1]+" "+yy,f:x=>x.slice(0,7)===k}}
+ const yr=t.match(/\b(20\d\d)\b/);if(yr)return{label:"in "+yr[1],f:x=>x.slice(0,4)===yr[1]};
+ return{label:"this month",f:x=>x.slice(0,7)===cm}}
+function docAnswer(t,veh,cx){
+ const cur=latestDocs(cx.docs);let list=cx.docs.filter(d=>cur.has(d.id));const ty=docTypeOf(t);
+ if(veh)list=list.filter(d=>d.vehicle===veh);
+ if(ty){list=list.filter(d=>d.type===ty);if(!list.length)return "I don't have any "+ty+" record"+(veh?" for "+veh:"")+". You can add it in the Garage tab.";
+  return list.map(d=>{const n=dleft(d.expiry);return ty+" for "+d.vehicle+(n<0?" expired "+(-n)+" days ago.":n===0?" expires today.":" expires on "+fmtD(d.expiry)+" "+d.expiry.slice(0,4)+", "+n+" days left.")}).join(" ")}
+ if(!list.length)return "No documents added yet. You can add them in the Garage tab.";
+ const due=list.map(d=>({d,n:dleft(d.expiry)})).filter(x=>x.n<=CFG.remindDays).sort((a,b)=>a.n-b.n);
+ if(!due.length){const nx=[...list].sort((a,b)=>a.expiry<b.expiry?-1:1)[0];return "All documents are valid. The next to expire is "+nx.type+" for "+nx.vehicle+" on "+fmtD(nx.expiry)+" "+nx.expiry.slice(0,4)+"."}
+ return due.map(x=>x.d.type+" for "+x.d.vehicle+(x.n<0?" expired "+(-x.n)+" days ago.":x.n===0?" expires today.":" has "+x.n+" days left.")).join(" ")}
+function svcAnswer(t,veh,cx){
+ let l=cx.svc.filter(s=>!veh||s.vehicle===veh);
+ const byItem=l.filter(s=>s.item.toLowerCase().split(/\s+/).filter(w=>w.length>2).some(w=>t.includes(w)));if(byItem.length)l=byItem;
+ if(!l.length)return "No service items are set up yet. Add them in the Garage tab.";
+ return l.map(x=>{const d=svcDue(x,vStats(x.vehicle,cx.entries,cx.exps,cx.svc,cx.docs).odo),tx=d.t.replace(/(\d+) d\b/,"$1 days").replace(" · "," and ");return x.item+" for "+x.vehicle+": "+tx+(/overdue|Set last/.test(tx)?".":" remaining.")}).join(" ")}
+function spendAnswer(t,o,cx){
+ const P=periodOf(t),cat=findCat(t),veh=o.vehicle;
+ const fuelOnly=!!o.fuel||/\bfuel\b|\b(fill|filling|refuel)/.test(t),expOnly=!!cat||/\b(other|non fuel)\s+expenses?\b/.test(t);
+ const fe=cx.entries.filter(e=>P.f(e.date)&&(!veh||e.vehicle===veh)&&(!o.fuel||e.fuel===o.fuel));
+ const ex=cx.exps.filter(e=>P.f(e.date)&&(!veh||e.vehicle===veh)&&(!cat||e.category===cat));
+ const F=expOnly?0:sumA(fe,"total"),X=(fuelOnly&&!expOnly)?0:sumA(ex,"amount"),T=F+X,who=veh?" for "+veh:"";
+ if(!T)return "I couldn't find any "+(o.fuel||cat||"")+" spending "+P.label+who+".";
+ if(expOnly&&cat)return "You spent "+money(X)+" on "+cat+" "+P.label+who+".";
+ if(fuelOnly&&!expOnly)return "You spent "+money(F)+" on "+(o.fuel||"fuel")+" "+P.label+who+" across "+fe.length+" fill-ups.";
+ return "You spent "+money(T)+" "+P.label+who+": "+money(F)+" on fuel"+(X?" and "+money(X)+" on other expenses":"")+"."}
+function interpret(raw,cx){
+ const t=" "+raw.toLowerCase().replace(/[?!.,]/g," ").replace(/\s+/g," ")+" ";
+ const has=re=>re.test(t),o=parseVoice(raw),veh=o.vehicle;
+ const Q=has(/\b(how much|how many|what|what's|whats|when|which|who|where|show me|tell me|list|total|status|is there|do i|any)\b/);
+ const hasNum=/\d/.test(w2n(t));
+ const A=text=>({type:"answer",text}),D=(say,run)=>({type:"do",say,run});
+ if(has(/\b(help|what can you do|what can i say|commands)\b/))return A(HELP);
+ if(has(/\b(dark|night)\s+(mode|theme)\b/))return D("Dark mode on.",()=>cx.setTheme("dark"));
+ if(has(/\b(light|day)\s+(mode|theme)\b/))return D("Light mode on.",()=>cx.setTheme("light"));
+ if(has(/\b(refresh|sync|reload)\b/)&&!Q)return D("Refreshing.",()=>cx.load());
+ if(has(/\b(export|download)\b/))return D("Exporting your fuel entries.",()=>cx.exportCsv());
+ if(has(/\b(done|completed|finished|serviced)\b/)&&cx.svc.length&&!Q){
+  const cand=cx.svc.filter(s=>!veh||s.vehicle===veh);
+  const hit=cand.find(s=>s.item.toLowerCase().split(/\s+/).filter(w=>w.length>2).some(w=>t.includes(w)))||(cand.length===1?cand[0]:null);
+  if(hit){const odo=o.odo||"",cost=o.total||0;
+   return{type:"confirm",title:"Mark service done?",speak:"Mark "+hit.item+" done for "+hit.vehicle+(odo?" at "+num(odo)+" kilometres":"")+".",
+    lines:[["Service",hit.item],["Vehicle",hit.vehicle],["Odometer",odo?num(odo)+" km":"—"],["Date",relDay(o.date)]].concat(cost?[["Cost",money(cost)]]:[]),
+    yes:()=>cx.doneSvc({s:hit,date:o.date,odo,cost})}}}
+ if(has(/\b(renew|renewed|renewal)\b/)||has(/\badd (a |new )?(document|doc)\b/)){
+  const ty=docTypeOf(t),init={};if(veh)init.vehicle=veh;if(ty)init.type=ty;
+  const prev=ty&&cx.docs.filter(d=>d.type===ty&&(!veh||d.vehicle===veh)).sort((a,b)=>a.expiry<b.expiry?1:-1)[0];
+  if(prev){init.vehicle=prev.vehicle;init.provider=prev.provider;init.number=prev.number}
+  return D("Opening the document form. Please enter the new expiry date.",()=>{cx.go("garage");cx.openDoc(init)})}
+ const nv=t.match(/\b(open|go to|goto|show|take me to|switch to|see)\s+(?:the\s+|my\s+)?(home|dashboard|overview|history|garage|settings?|reports?|documents?|vehicles?|service|expenses?)\b/);
+ if(nv){const w=nv[2];const r=/report/.test(w)?["home","Reports"]:/home|dash|over/.test(w)?["home","Overview"]:/hist|expense/.test(w)?["hist"]:/setting/.test(w)?["set"]:["garage"];
+  return D("Opening "+w+".",()=>cx.go(r[0],r[1]))}
+ if(Q||!hasNum){
+  if(has(/\bbudget\b/)){const k=ymd(new Date()).slice(0,7),sp=sumA(cx.entries.filter(e=>e.date.slice(0,7)===k),"total")+sumA(cx.exps.filter(e=>e.date.slice(0,7)===k),"amount");
+   return A(CFG.budget>0?(sp>CFG.budget?"You are over budget by "+money(sp-CFG.budget)+" this month.":"You have "+money(CFG.budget-sp)+" left of your "+money(CFG.budget)+" budget this month. You have spent "+money(sp)+"."):"No monthly budget is set. Add a Monthly budget row in the Settings tab of your sheet.")}
+  if(has(/\b(expir\w*|valid\w*|renew|insurance|puc|pollution|fitness|licen[cs]e|permit|fastag|road tax|registration|documents?)\b/)&&!has(/\b(spend|spent|cost|paid)\b/))return A(docAnswer(t,veh,cx));
+  if(has(/\bservic\w*\b/)&&has(/\b(due|next|when|pending|overdue|schedule|left)\b/))return A(svcAnswer(t,veh,cx));
+  if(has(/\b(mileage|km per|efficiency|kmpl)\b/)){
+   const vs=CFG.vehicles.filter(v=>!veh||v.name===veh).map(v=>({v:v.name,st:vStats(v.name,cx.entries,cx.exps,cx.svc,cx.docs)}));
+   const parts=vs.map(x=>{const f=Object.keys(x.st.mil);return f.length?f.map(k=>x.v+" gets "+num(x.st.mil[k].km/x.st.mil[k].q)+" km per "+(unitOf(k)||"unit")+" on "+k).join(", "):null}).filter(Boolean);
+   return A(parts.length?parts.join(". ")+".":"There isn't enough odometer data yet. Add the odometer when you log fill-ups, at least two of them.")}
+  if(has(/\bodometer\b|\bhow far\b|\bkm (driven|run)\b/)){
+   const parts=CFG.vehicles.filter(v=>!veh||v.name===veh).map(v=>({v:v.name,o:vStats(v.name,cx.entries,cx.exps,cx.svc,cx.docs).odo})).filter(x=>x.o).map(x=>x.v+" is at "+num(x.o)+" kilometres");
+   return A(parts.length?parts.join(". ")+".":"I don't have any odometer readings yet.")}
+  if(has(/\b(last|latest|recent|previous)\b/)&&!has(/\blast\s+(month|year|week)\b/)&&has(/\b(fill|filled|fuel|petrol|cng|diesel|refuel|entry|expense)\b/)){
+   const fuelQ=has(/\b(fill|filled|fuel|petrol|cng|diesel|refuel)\b/)||o.fuel,expQ=has(/\bexpense\b/);let best=null,bi=-1;
+   timeline(cx.entries,cx.exps).forEach((x,i)=>{if(veh&&x.vehicle!==veh)return;if(o.fuel&&x.tag!==o.fuel)return;if(fuelQ&&!expQ&&x.k!=="fuel")return;if(expQ&&!fuelQ&&x.k!=="exp")return;if(!best||x.date>=best.date){best=x;bi=i}});
+   return A(best?"Your last "+(best.k==="fuel"?best.tag+" fill-up":best.tag+" expense")+" was "+money(best.amount)+" for "+best.vehicle+", "+relDay(best.date)+".":"I couldn't find any matching entry.")}
+  if(has(/\b(spend|spent|spending|expense|expenses|cost|paid|how much|total)\b/))return A(spendAnswer(t,o,cx));
+ }
+ const addVerb=has(/\b(add|log|record|filled|fill|refuel|refueled|bought|paid|spent)\b/);
+ if(o.total||(o.qty&&o.price)||(addVerb&&(o.vehicle||o.fuel||o.kind==="Expense")))return addIntent(o,cx);
+ return A("Sorry, I didn't catch that. Say “help” to hear what I can do.")}
+function addIntent(o,cx){
+ const veh=o.vehicle||(CFG.vehicles.length===1?CFG.vehicles[0].name:"");
+ if(!veh||!o.total)return{type:"do",say:!o.total?"I couldn't find the amount. Please fill in the rest.":"Which vehicle? Please pick one and save.",run:()=>cx.openAdd(o)};
+ if(o.kind==="Expense"){const e={vehicle:veh,date:o.date,category:o.category,desc:o.desc||"",amount:o.total,odo:o.odo||0,vendor:""};
+  return{type:"confirm",title:"Save this expense?",speak:"Add "+o.category+" expense of "+money(o.total)+" for "+veh+", "+relDay(o.date)+".",
+   lines:[["Type","Expense · "+o.category],["Amount",money(o.total)],["Vehicle",veh],["Date",relDay(o.date)]].concat(o.odo?[["Odometer",num(o.odo)+" km"]]:[]),yes:()=>cx.quickExp(e),edit:()=>cx.openAdd(o)}}
+ const fs=vInfo(veh).fuels,fuel=o.fuel&&fs.includes(o.fuel)?o.fuel:fs[0]||"",e={vehicle:veh,date:o.date,fuel,route:o.route||"",total:o.total};
+ if(o.qty)e.qty=o.qty;if(o.price)e.price=o.price;else if(o.qty)e.price=+(o.total/o.qty).toFixed(2);if(o.odo)e.odo=o.odo;
+ const u=unitOf(fuel);
+ return{type:"confirm",title:"Save this fill-up?",speak:"Add "+fuel+" "+money(o.total)+" for "+veh+", "+relDay(o.date)+(o.qty?", "+o.qty+" "+u:"")+".",
+  lines:[["Type","Fuel · "+fuel],["Amount",money(o.total)],["Vehicle",veh],["Date",relDay(o.date)]].concat(o.qty?[["Quantity",o.qty+" "+u]]:[],o.route?[["Trip",o.route]]:[],o.odo?[["Odometer",num(o.odo)+" km"]]:[]),yes:()=>cx.quickFuel(e),edit:()=>cx.openAdd(o)}}
+
+function VIcon({s}){return html`<svg viewBox="0 0 24 24" width=${s||20} height=${s||20} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>`}
+function Assistant({ctx}){
+ const cx=useRef(ctx);cx.current=ctx;
+ const [v,setV]=useState({m:"idle"});const R=useRef({rc:null,hold:false,m:"idle"});R.current.m=v.m;
+ const stopRec=()=>{try{R.current.rc&&R.current.rc.abort()}catch(e){}R.current.rc=null};
+ const close=()=>{stopRec();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}setV({m:"idle"})};
+ const say=(text,cb)=>{let on=true;try{on=localStorage.getItem("fuelspeak")!=="0"}catch(e){}
+  if(!on||!window.speechSynthesis||!window.SpeechSynthesisUtterance){cb&&cb();return}
+  try{const u=new SpeechSynthesisUtterance(text.replace(/₹/g,"rupees ").replace(/ · /g,", "));try{u.lang=localStorage.getItem("fuelvlang")||"en-IN"}catch(e){u.lang="en-IN"}
+   u.rate=1.05;let f=false;const fin=()=>{if(!f){f=true;cb&&cb()}};u.onend=fin;u.onerror=fin;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){cb&&cb()}};
+ const listen=(onText,onFail)=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){onFail("Voice input isn't supported in this browser. Please use Chrome.");return}
+  let last="",done=false;const rc=new SR();try{rc.lang=localStorage.getItem("fuelvlang")||"en-IN"}catch(e){rc.lang="en-IN"}
+  rc.interimResults=true;rc.continuous=false;rc.maxAlternatives=1;
+  const fin=()=>{if(done)return;done=true;R.current.rc=null;last.trim()?onText(last.trim()):onFail("Didn't hear anything. Please try again.")};
+  rc.onresult=e=>{let x="";for(let i=0;i<e.results.length;i++)x+=e.results[i][0].transcript;last=x;setV(p=>p.m==="on"?{...p,txt:x}:p);if(e.results[e.results.length-1].isFinal)fin()};
+  rc.onerror=e=>{if(done)return;done=true;R.current.rc=null;if(e.error==="aborted")return;
+   onFail(e.error==="not-allowed"||e.error==="service-not-allowed"?"Microphone access is blocked. Allow it in your browser's site settings.":e.error==="no-speech"?"Didn't hear anything. Please try again.":"Voice error: "+e.error)};
+  rc.onend=()=>fin();
+  try{rc.start();R.current.rc=rc}catch(x){onFail("Couldn't start the microphone.")}};
+ const listenYN=r=>listen(x=>{if(R.current.m!=="yn")return;const y=" "+x.toLowerCase()+" ";
+  if(/\b(yes|yeah|yep|yup|confirm|save|ok|okay|sure|correct|do it|haan|ha|ji)\b/.test(y)){setV({m:"idle"});r.yes()}
+  else if(r.edit&&/\b(edit|change|modify)\b/.test(y)){setV({m:"idle"});r.edit()}
+  else if(/\b(no|nope|cancel|stop|dont|don't|nahi)\b/.test(y)){setV({m:"idle"});say("Cancelled.")}
+  else setV(p=>p.m==="yn"?{...p,hint:"Didn't catch that. Tap Confirm or Cancel."}:p)},()=>{});
+ const run=(r,t)=>{
+  if(r.type==="do"){setV({m:"idle"});r.run&&r.run();cx.current.flash(r.say);say(r.say)}
+  else if(r.type==="answer"){setV({m:"ans",q:t,text:r.text});say(r.text)}
+  else if(r.type==="confirm"){setV({m:"yn",q:t,title:r.title,lines:r.lines,yes:r.yes,edit:r.edit,speak:r.speak});say(r.speak+" Say yes to confirm.",()=>{if(R.current.m==="yn")listenYN(r)})}};
+ const handle=t=>run(interpret(t,cx.current),t);
+ const begin=()=>{try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}stopRec();setV({m:"on",txt:""});listen(handle,msg=>setV({m:"err",err:msg}))};
+ const release=()=>{try{R.current.rc&&R.current.rc.stop()}catch(e){}};
+ useEffect(()=>{window.VA={start:h=>{R.current.hold=!!h;begin()},release}});
+ const act=fn=>{stopRec();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}fn()};
+ if(v.m==="idle")return null;
+ return html`<div className="ov sheetov" onClick=${close}><div className="sheet" onClick=${e=>e.stopPropagation()}><div className="grab"></div>
+  ${v.m==="on"&&html`<h3>Listening…${R.current.hold?" release to send":""}</h3><div className="wave"><i></i><i></i><i></i><i></i><i></i></div>
+   <div className="vtxt">${v.txt||"Ask or tell me anything…"}</div>
+   <div className="sb" style=${{margin:"2px 0 14px"}}>Try: “Petrol 500 for Shine”, “How much did I spend last month?”, “When does insurance expire?”, or say “help”.</div>
+   <button className="btn w" onClick=${release}>Done</button>`}
+  ${v.m==="ans"&&html`<h3>Assistant</h3><div className="sb">“${v.q}”</div><div className="vans">${v.text}</div>
+   <div className="df"><button className="btn outline" onClick=${close}>Close</button><button className="btn" onClick=${begin}><${VIcon} s=${16}/> Ask more</button></div>`}
+  ${v.m==="yn"&&html`<h3>${v.title}</h3><div className="sb">“${v.q}”</div>
+   <div className="vlines">${v.lines.map(l=>html`<div className="drow" key=${l[0]}><span className="sb">${l[0]}</span><b>${l[1]}</b></div>`)}</div>
+   <div className="sb" style=${{marginBottom:12}}>${v.hint||"Listening for “yes” or “cancel”… or use the buttons."}</div>
+   <div className="df"><button className="btn outline" onClick=${close}>Cancel</button>${v.edit&&html`<button className="btn outline" onClick=${()=>act(()=>{setV({m:"idle"});v.edit()})}>Edit</button>`}<button className="btn" onClick=${()=>act(()=>{setV({m:"idle"});v.yes()})}>Confirm</button></div>`}
+  ${v.m==="err"&&html`<h3>Assistant</h3><div className="err">${v.err}</div><div className="df"><button className="btn outline" onClick=${close}>Close</button><button className="btn" onClick=${begin}>Try again</button></div>`}</div></div>`}
 function Sheet({title,opts,val,on,lab,onClose}){return html`<div className="ov sheetov" onClick=${onClose}><div className="sheet" onClick=${e=>e.stopPropagation()}><div className="grab"></div><h3>${title||"Choose"}</h3>
  ${opts.map(x=>html`<button key=${x} className=${"opt"+(x===val?" on":"")} onClick=${()=>{on(x);onClose()}}><span>${lab?lab(x):x}</span>${x===val?"✓":""}</button>`)}</div></div>`}
 function Dd({opts,val,on,lab,title,small}){const [o,setO]=useState(false);
@@ -264,10 +480,13 @@ function Reports({entries,exps,docs}){
    ${Object.keys(A.bv).map(n=>{const v=A.bv[n],t=v.f+v.x+v.d,km=v.o.length>1?Math.max(...v.o)-Math.min(...v.o):0;return html`<div className="drow" key=${n}><div className="mn"><b>${vInfo(n).icon} ${n}</b>
     <div className="sb">Fuel ${money(v.f)} · Other ${money(v.x)} · Docs ${money(v.d)}${km?" · "+num(km)+" km · "+money(t/km)+"/km":""}</div></div><b>${money(t)}</b></div>`})}</div></div>`}</div>`}
 
-function ExpForm({editing,onSubmit,onCancel}){
+function ExpForm({editing,onSubmit,onCancel,fill}){
  const blank=()=>({vehicle:CFG.vehicles[0]?CFG.vehicles[0].name:"",date:today(),category:CFG.expCats[0]||"Other",desc:"",amount:"",odo:"",vendor:""});
  const [f,setF]=useState(blank),[err,setErr]=useState(""),[more,setMore]=useState(false);
  useEffect(()=>{setErr("");setMore(!!(editing&&(editing.odo||editing.vendor)));setF(editing?{vehicle:editing.vehicle,date:editing.date,category:editing.category,desc:editing.desc,amount:editing.amount,odo:editing.odo||"",vendor:editing.vendor}:blank())},[editing,CFG.vehicles.length]);
+ useEffect(()=>{if(!fill||fill.d.kind!=="Expense")return;const d=fill.d;
+  setF(p=>({...p,vehicle:d.vehicle||p.vehicle,date:d.date||p.date,category:d.category||p.category,desc:d.desc||p.desc,amount:d.total?String(d.total):p.amount,odo:d.odo?String(d.odo):p.odo}));
+  if(d.odo)setMore(true);setErr("")},[fill]);
  const set=(k,v)=>setF(p=>({...p,[k]:v})),cats=CFG.expCats.includes(f.category)?CFG.expCats:[...CFG.expCats,f.category];
  const go=()=>{if(!f.vehicle){setErr("Add a vehicle in your Google Sheet first.");return}if(!(+f.amount>0)){setErr("Enter the amount.");return}
   onSubmit({vehicle:f.vehicle,date:f.date||today(),category:f.category,desc:f.desc.trim(),amount:+f.amount,odo:+f.odo||0,vendor:f.vendor.trim()});setF(blank());setErr("");setMore(false)};
@@ -369,10 +588,14 @@ function Dash({entries,docs,exps,svc,goHist}){
    ${Object.keys(D.fu).map(f=>bar(f,f,D.fu[f].a,D.fu[f].q?num(D.fu[f].q)+" "+unitOf(f):"",fcol(f),cm.t?D.fu[f].a/cm.t*100:0))}</div></div>
   ${Object.keys(D.cat).length>0&&html`<div className="card"><div className="ch"><h2>Other expenses</h2><p>${mLabel(cur)}</p></div><div className="cc">${Object.keys(D.cat).map(c=>bar(c,c,D.cat[c],"","#60a5fa",exT?D.cat[c]/exT*100:0))}</div></div>`}</div>`}
 
-function Form({entries,editing,onSubmit,onCancel}){
+function Form({entries,editing,onSubmit,onCancel,fill}){
  const blank=()=>{const v=CFG.vehicles[0];return{veh:v?v.name:"",fuel:v&&v.fuels[0]||"",date:today(),route:"",qty:"",price:"",total:"",odo:""}};
  const [f,setF]=useState(blank),[err,setErr]=useState(""),[more,setMore]=useState(false);
  useEffect(()=>{setErr("");setMore(!!(editing&&(editing.qty||editing.price||editing.odo)));setF(editing?{veh:editing.vehicle,fuel:editing.fuel,date:editing.date,route:editing.route,qty:editing.qty||"",price:editing.price||"",total:editing.total,odo:editing.odo||""}:blank())},[editing,CFG.vehicles.length]);
+ useEffect(()=>{if(!fill||fill.d.kind!=="Fuel")return;const d=fill.d;
+  setF(p=>{const veh=d.vehicle||p.veh,fs=vInfo(veh).fuels,fuel=d.fuel&&fs.includes(d.fuel)?d.fuel:fs.includes(p.fuel)?p.fuel:fs[0]||"";
+   const n={...p,veh,fuel,date:d.date||p.date,route:d.route||p.route};if(d.qty)n.qty=String(d.qty);if(d.price)n.price=String(d.price);if(d.odo)n.odo=String(d.odo);if(d.total)n.total=String(d.total);return n});
+  if(d.qty||d.price||d.odo)setMore(true);setErr("")},[fill]);
  const routes=useMemo(()=>{const c={};entries.forEach(e=>{if(e.route)c[e.route]=(c[e.route]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])},[entries]);
  const set=(k,v)=>setF(p=>{const n={...p,[k]:v};if((k==="qty"||k==="price")&&+n.qty&&+n.price)n.total=(n.qty*n.price).toFixed(2);return n});
  const fuels=vInfo(f.veh).fuels,unit=unitOf(f.fuel);
@@ -441,6 +664,9 @@ function Setup({cfg,onSave,onRefresh,onExport}){
    ${CFG.sheetUrl?html`<a className="btn outline w" href=${CFG.sheetUrl} target="_blank" rel="noopener">Open Google Sheet ↗</a>`:html`<div className="sb">Connect first to see the sheet link.</div>`}
    <div className="sb" style=${{margin:"10px 0"}}>Edit the Vehicles, Fuels and Settings tabs, then refresh. For expiry emails, run setupReminders once in Apps Script.</div>
    <button className="btn outline w" onClick=${onRefresh}>⟳ Refresh from sheet</button></div></div>
+  <div className="card"><div className="ch"><h2>Voice input</h2><p>Hold the + button (or tap the wave icon in the Add form) and speak. Works best in Chrome, and understands English words for amounts, vehicles and categories.</p></div><div className="cc">
+   <div className="fld"><label>Speech language</label><select className="inp" defaultValue=${(()=>{try{return localStorage.getItem("fuelvlang")||"en-IN"}catch(e){return"en-IN"}})()} onChange=${e=>{try{localStorage.setItem("fuelvlang",e.target.value)}catch(x){}}}><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="hi-IN">Hindi (हिन्दी)</option></select></div>
+   <label style=${{display:"flex",gap:10,alignItems:"center",fontSize:".9rem",fontWeight:400}}><input type="checkbox" defaultChecked=${(()=>{try{return localStorage.getItem("fuelspeak")!=="0"}catch(e){return true}})()} onChange=${e=>{try{localStorage.setItem("fuelspeak",e.target.checked?"1":"0")}catch(x){}}}/> Speak answers aloud</label></div></div>
   <div className="card"><div className="ch"><h2>Your data</h2><p>Download all fuel entries as a spreadsheet file.</p></div><div className="cc"><button className="btn outline w" onClick=${onExport}>⬇ Export fuel entries (CSV)</button></div></div>
   ${link&&html`<div className="card"><div className="ch"><h2>Share with someone</h2><p>The link includes the script URL but not the PIN.</p></div><div className="cc">
    <div className="lnk">${link}</div>
@@ -451,7 +677,7 @@ function App(){
  const [conf,setConf]=useState(()=>{try{return sane(JSON.parse(localStorage.getItem("fuelconf")))}catch(e){return CFG}});
  CFG=conf;
  const [docs,setDocs]=useState(()=>{try{return cleanDocs(JSON.parse(localStorage.getItem("fuel_docs")||"[]"))}catch(e){return[]}}),[docForm,setDocForm]=useState(null);
- const [exps,setExps]=useState(()=>lc("fuel_exps",cleanExp)),[svc,setSvc]=useState(()=>lc("fuel_svc",cleanSvc)),[editExp,setEditExp]=useState(null),[kind,setKind]=useState("Fuel"),[svcForm,setSvcForm]=useState(null),[svcDone,setSvcDone]=useState(null),[hv,setHv]=useState("Overview"),[addOpen,setAddOpen]=useState(false);
+ const [exps,setExps]=useState(()=>lc("fuel_exps",cleanExp)),[svc,setSvc]=useState(()=>lc("fuel_svc",cleanSvc)),[editExp,setEditExp]=useState(null),[kind,setKind]=useState("Fuel"),[svcForm,setSvcForm]=useState(null),[svcDone,setSvcDone]=useState(null),[hv,setHv]=useState("Overview"),[addOpen,setAddOpen]=useState(false),[fill,setFill]=useState(null);
  const [st,setSt]=useState({t:"Loading…",k:"load"}),[cfg,setCfg]=useState(cfgGet),[editing,setEditing]=useState(null),[toast,setToast]=useState("");
  const [tab,setTab]=useState(()=>{const c=cfgGet();return c.url&&c.pin?"home":"set"});
  const [theme,setTheme]=useState(()=>{try{return localStorage.getItem("fueltheme2")||"dark"}catch(e){return"dark"}});
@@ -482,9 +708,22 @@ function App(){
  const exportCsv=()=>{const rows=[["Date","Vehicle","Fuel","Trip","Qty","Price/unit","Total"],...entries.map(e=>[e.date,e.vehicle,e.fuel,e.route,e.qty||"",e.price||"",e.total])];
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="fuel-expenses.csv";a.click()};
+ const onVoice=t=>{const d=parseVoice(t);setKind(d.kind);setFill({d,ts:Date.now()});flash(d.total?"Heard: “"+t+"” – check and save":"Heard “"+t+"” but no amount – please add it")};
+ const quickFuel=e=>{const n={...e,id:mid("e")};setEntries(l=>[...l,n]);run("add",n,"Fill-up saved ✓")};
+ const quickExp=e=>{const n={...e,id:mid("x")};setExps(l=>[...l,n]);run("expAdd",n,"Expense saved ✓")};
+ const vctx={entries,exps,docs,svc,flash,go:(t,h)=>{setAddOpen(false);setTab(t);if(h)setHv(h);window.scrollTo({top:0})},
+  openAdd:d=>{setEditing(null);setEditExp(null);setKind(d.kind);setFill({d,ts:Date.now()});setAddOpen(true)},openDoc:i=>setDocForm(i),
+  quickFuel,quickExp,doneSvc,setTheme:m=>setTheme(m),load:()=>load(),exportCsv};
+ const holdT=useRef(null),held=useRef(false),ghost=useRef(false),[fresh,setFresh]=useState(false);
+ useEffect(()=>{if(addOpen){setFresh(true);const id=setTimeout(()=>setFresh(false),450);return()=>clearTimeout(id)}},[addOpen]);
+ const openAddSheet=()=>{if(matchMedia("(min-width:900px)").matches){window.VA&&window.VA.start(false);return}setEditing(null);setEditExp(null);setAddOpen(true)};
+ const fabDown=e=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}held.current=false;clearTimeout(holdT.current);holdT.current=setTimeout(()=>{held.current=true;window.VA&&window.VA.start(true)},420)};
+ const fabUp=()=>{clearTimeout(holdT.current);if(held.current){held.current=false;window.VA&&window.VA.release();ghost.current=true;setTimeout(()=>{ghost.current=false},700)}};
+ const fabCancel=()=>{clearTimeout(holdT.current);if(held.current){held.current=false;window.VA&&window.VA.release();ghost.current=true;setTimeout(()=>{ghost.current=false},700)}};
+ useEffect(()=>{let seen=true;try{seen=!!localStorage.getItem("fuelhint")}catch(e){}if(!seen){const id=setTimeout(()=>{flash("Tip: hold the + button to talk to the assistant");try{localStorage.setItem("fuelhint","1")}catch(e){}},2500);return()=>clearTimeout(id)}},[]);
  const sec=t=>"sec"+(tab===t?" act":"");
- const nav=[["home","🏠","Home"],["hist","🧾","History"],["+","",""],["garage","🚘","Garage"],["set","⚙️","Settings"]];
- const closeAdd=()=>{setAddOpen(false);setEditing(null);setEditExp(null)};
+ const nav=[["home","🏠","Home"],["hist","🧾","History"],["garage","🚘","Garage"],["set","⚙️","Settings"]];
+ const closeAdd=()=>{setFill(null);setAddOpen(false);setEditing(null);setEditExp(null)};
  return html`<div>
   <header className="top"><div className="brand">⛽ ${conf.title}</div>
    <nav className="bottom">${nav.map(([t,i,l])=>t==="+"?html`<button key=${t} className="fab" aria-label="Add entry" onClick=${()=>{setEditing(null);setEditExp(null);setAddOpen(true)}}><span>+</span>Add</button>`:html`<button key=${t} className=${tab===t?"on":""} onClick=${()=>{setTab(t);window.scrollTo({top:0})}}><span>${i}</span>${l}</button>`)}</nav>
@@ -492,9 +731,9 @@ function App(){
    <button className=${"ib"+(st.k==="load"?" spin":"")} title="Refresh" aria-label="Refresh" onClick=${()=>load()}>${ico(ICO.refresh)}</button>
    <button className="ib" title="Switch theme" aria-label="Switch theme" onClick=${()=>setTheme(theme==="dark"?"light":"dark")}>${ico(theme==="dark"?ICO.sun:ICO.moon)}</button></header>
   <div className="wrap"><div className="layout">
-   <div className="col l"><div className=${"addwrap"+(addOpen?" open":"")}><div className="bd" onClick=${closeAdd}></div><div className="pn"><div className="grab"></div>
-    <div className="fld"><${Seg} opts=${["Fuel","Expense"]} val=${kind} on=${setKind}/></div>
-    ${kind==="Fuel"?html`<${Form} entries=${entries} editing=${editing} onSubmit=${e=>{submit(e);setAddOpen(false)}} onCancel=${closeAdd}/>`:html`<${ExpForm} editing=${editExp} onSubmit=${e=>{saveExp(e);setAddOpen(false)}} onCancel=${closeAdd}/>`}</div></div></div>
+   <div className="col l"><div className=${"addwrap"+(addOpen?" open":"")}><div className="bd" onClick=${closeAdd}></div><div className=${"pn"+(fresh?" fresh":"")}><div className="grab"></div>
+    <div className="vrow"><div style=${{flex:1,minWidth:0}}><${Seg} opts=${["Fuel","Expense"]} val=${kind} on=${setKind}/></div><${VoiceBtn} onParsed=${onVoice}/></div>
+    ${kind==="Fuel"?html`<${Form} fill=${fill} entries=${entries} editing=${editing} onSubmit=${e=>{submit(e);setFill(null);setAddOpen(false)}} onCancel=${closeAdd}/>`:html`<${ExpForm} fill=${fill} editing=${editExp} onSubmit=${e=>{saveExp(e);setFill(null);setAddOpen(false)}} onCancel=${closeAdd}/>`}</div></div></div>
    <div className="col">
     <div className=${sec("home")}><div className="noprint" style=${{marginBottom:12}}><${Seg} opts=${["Overview","Reports"]} val=${hv} on=${setHv}/></div>${hv==="Overview"?html`<${Dash} entries=${entries} docs=${docs} exps=${exps} svc=${svc} goHist=${()=>setTab("hist")}/>`:html`<${Reports} entries=${entries} exps=${exps} docs=${docs}/>`}</div>
     <div className=${sec("hist")}><${History} entries=${entries} exps=${exps} onEdit=${edit} onDelete=${del} onEditExp=${editExpense} onDelExp=${delExp}/></div>
@@ -504,6 +743,8 @@ function App(){
   ${svcForm&&html`<${SvcForm} init=${svcForm} onSave=${saveSvc} onClose=${()=>setSvcForm(null)}/>`}
   ${svcDone&&html`<${SvcDone} init=${svcDone} onSave=${doneSvc} onClose=${()=>setSvcDone(null)}/>`}
   ${docForm&&html`<${DocForm} init=${docForm} onSave=${saveDoc} onClose=${()=>setDocForm(null)}/>`}
+  <button className="fab2" aria-label="Add entry. Hold for voice assistant" title="Tap to add · hold to talk" onPointerDown=${fabDown} onPointerUp=${fabUp} onPointerCancel=${fabCancel} onContextMenu=${e=>e.preventDefault()} onClick=${()=>{if(ghost.current){ghost.current=false;return}openAddSheet()}}>+<i><${VIcon} s=${14}/></i></button>
+  <${Assistant} ctx=${vctx}/>
   ${toast&&html`<div className="toast">${toast}</div>`}</div>`}
 ReactDOM.createRoot(document.getElementById("root")).render(html`<${EB}><${App}/><//>`);
 </script></body></html>
