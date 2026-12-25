@@ -163,7 +163,7 @@ const vInfo=v=>CFG.vehicles.find(x=>x.name===v)||{name:v,icon:"🚘",fuels:CFG.f
 const num=n=>{const r=Math.round(n*100)/100;try{return r.toLocaleString(CFG.locale)}catch(e){return String(r)}};
 const money=n=>CFG.currency+num(n);
 const short=n=>n>=1000?(n/1000).toFixed(1)+"k":String(Math.round(n));
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const mLabel=k=>MN[+k.slice(5,7)-1]+" "+k.slice(0,4);
 const fmtD=d=>{const x=d.split("-");return (+x[2])+" "+MN[+x[1]-1]};
 const tint=c=>({background:c+"26",color:c});
@@ -300,7 +300,7 @@ function spendAnswer(t,o,cx){
  if(!T)return "I couldn't find any "+(o.fuel||cat||"")+" spending "+P.label+who+".";
  if(expOnly&&cat)return "You spent "+money(X)+" on "+cat+" "+P.label+who+".";
  if(fuelOnly&&!expOnly)return "You spent "+money(F)+" on "+(o.fuel||"fuel")+" "+P.label+who+" across "+fe.length+" fill-ups.";
- return "You spent "+money(T)+" "+P.label+who+": "+money(F)+" on fuel"+(X?" and "+money(X)+" on other expenses":"")+"."}
+ return (X?"You spent "+money(T)+" "+P.label+who+": "+money(F)+" on fuel and "+money(X)+" on other expenses.":"You spent "+money(T)+" "+P.label+who+", all on fuel across "+fe.length+" fill-ups.")}
 function interpret(raw,cx){
  const t=" "+raw.toLowerCase().replace(/[?!.,]/g," ").replace(/\s+/g," ")+" ";
  const has=re=>re.test(t),o=parseVoice(raw),veh=o.vehicle;
@@ -369,7 +369,7 @@ function Assistant({ctx}){
  const say=(text,cb)=>{let on=true;try{on=localStorage.getItem("fuelspeak")!=="0"}catch(e){}
   if(!on||!window.speechSynthesis||!window.SpeechSynthesisUtterance){cb&&cb();return}
   try{const u=new SpeechSynthesisUtterance(text.replace(/₹/g,"rupees ").replace(/ · /g,", "));try{u.lang=localStorage.getItem("fuelvlang")||"en-IN"}catch(e){u.lang="en-IN"}
-   u.rate=1.05;let f=false;const fin=()=>{if(!f){f=true;cb&&cb()}};u.onend=fin;u.onerror=fin;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){cb&&cb()}};
+   u.rate=1.05;let f=false;const fin=()=>{if(!f){f=true;cb&&cb()}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.min(15000,2000+text.length*90));window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){cb&&cb()}};
  const listen=(onText,onFail)=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){onFail("Voice input isn't supported in this browser. Please use Chrome.");return}
   let last="",done=false;const rc=new SR();try{rc.lang=localStorage.getItem("fuelvlang")||"en-IN"}catch(e){rc.lang="en-IN"}
@@ -440,17 +440,21 @@ function DocForm({init,onSave,onClose}){
   ${err&&html`<div className="err">${err}</div>`}
   <div className="df"><button className="btn outline" onClick=${onClose}>Cancel</button><button className="btn" onClick=${go}>Save</button></div></div></div>`}
 
-function Reports({entries,exps,docs}){
- const years=useMemo(()=>{const y=new Set([today().slice(0,4)]);entries.forEach(e=>y.add(e.date.slice(0,4)));exps.forEach(e=>y.add(e.date.slice(0,4)));docs.forEach(d=>y.add((d.start||d.expiry).slice(0,4)));return [...y].sort().reverse()},[entries,exps,docs]);
- const [yr,setYr]=useState(years[0]),[veh,setVeh]=useState("All");
- const agg=y=>{const ok=v=>veh==="All"||v===veh,m=Array.from({length:12},()=>({f:0,x:0,d:0})),cat={},bv={};
+function Reports({entries,exps,docs,svc}){
+ const years=useMemo(()=>{const y=new Set([today().slice(0,4)]);entries.forEach(e=>y.add(e.date.slice(0,4)));exps.forEach(e=>y.add(e.date.slice(0,4)));docs.forEach(d=>{const k=(d.start||d.expiry).slice(0,4);if(d.cost&&k<=today().slice(0,4))y.add(k)});return [...y].sort().reverse()},[entries,exps,docs]);
+ const [yr,setYr]=useState(today().slice(0,4)),[veh,setVeh]=useState("All");
+ const agg=(y,lim)=>{const ok=v=>veh==="All"||v===veh,m=Array.from({length:12},()=>({f:0,x:0,d:0})),cat={},bv={};
   const V=v=>bv[v]=bv[v]||{f:0,x:0,d:0,o:[]},add=(k,a)=>{cat[k]=(cat[k]||0)+a};
-  entries.forEach(e=>{if(e.date.slice(0,4)!==y||!ok(e.vehicle))return;m[+e.date.slice(5,7)-1].f+=e.total;add("⛽ "+e.fuel,e.total);V(e.vehicle).f+=e.total;if(e.odo)V(e.vehicle).o.push(e.odo)});
-  exps.forEach(e=>{if(e.date.slice(0,4)!==y||!ok(e.vehicle))return;m[+e.date.slice(5,7)-1].x+=e.amount;add(e.category,e.amount);V(e.vehicle).x+=e.amount;if(e.odo)V(e.vehicle).o.push(e.odo)});
-  docs.forEach(d=>{const dt=d.start||d.expiry;if(dt.slice(0,4)!==y||!ok(d.vehicle)||!d.cost)return;m[+dt.slice(5,7)-1].d+=d.cost;add("📄 "+d.type,d.cost);V(d.vehicle).d+=d.cost});
-  let km=0;Object.values(bv).forEach(v=>{if(v.o.length>1)km+=Math.max(...v.o)-Math.min(...v.o)});
+  entries.forEach(e=>{if(e.date.slice(0,4)!==y||!ok(e.vehicle)||(lim&&+e.date.slice(5,7)>lim))return;m[+e.date.slice(5,7)-1].f+=e.total;add("⛽ "+e.fuel,e.total);V(e.vehicle).f+=e.total;if(e.odo)V(e.vehicle).o.push(e.odo)});
+  exps.forEach(e=>{if(e.date.slice(0,4)!==y||!ok(e.vehicle)||(lim&&+e.date.slice(5,7)>lim))return;m[+e.date.slice(5,7)-1].x+=e.amount;add(e.category,e.amount);V(e.vehicle).x+=e.amount;if(e.odo)V(e.vehicle).o.push(e.odo)});
+  docs.forEach(d=>{const dt=d.start||d.expiry;if(dt.slice(0,4)!==y||!ok(d.vehicle)||!d.cost||(lim&&+dt.slice(5,7)>lim))return;m[+dt.slice(5,7)-1].d+=d.cost;add("📄 "+d.type,d.cost);V(d.vehicle).d+=d.cost});
+  const pts={},P=(v,d,o)=>{if(o>0&&d&&ok(v))(pts[v]=pts[v]||[]).push({d,o})};
+  entries.forEach(e=>P(e.vehicle,e.date,e.odo));exps.forEach(e=>P(e.vehicle,e.date,e.odo));svc.forEach(x=>P(x.vehicle,x.last,x.lastOdo));
+  const kmOf=v=>{const a=(pts[v]||[]).filter(p=>p.d.slice(0,4)===y),b=(pts[v]||[]).filter(p=>p.d.slice(0,4)<y);if(!a.length)return 0;const hi=Math.max(...a.map(p=>p.o));
+   const base=b.length?b.sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:q.o-p.o)[0].o:Math.min(...a.map(p=>p.o));return Math.max(0,hi-base)};
+  let km=0;Object.keys(pts).forEach(v=>{const k=kmOf(v);km+=k;if(bv[v])bv[v].km=k});
   const F=m.reduce((s,a)=>s+a.f,0),X=m.reduce((s,a)=>s+a.x,0),D=m.reduce((s,a)=>s+a.d,0);return{m,cat,bv,km,F,X,D,T:F+X+D}};
- const A=useMemo(()=>agg(yr),[yr,veh,entries,exps,docs]),P=useMemo(()=>agg(String(+yr-1)),[yr,veh,entries,exps,docs]);
+ const A=useMemo(()=>agg(yr),[yr,veh,entries,exps,docs]),P=useMemo(()=>agg(String(+yr-1),yr===today().slice(0,4)?+today().slice(5,7):0),[yr,veh,entries,exps,docs]);
  const delta=P.T?Math.round((A.T-P.T)/P.T*100):null,max=Math.max(1,...A.m.map(a=>a.f+a.x+a.d)),cats=Object.entries(A.cat).sort((a,b)=>b[1]-a[1]);
  const nm=yr===today().slice(0,4)?+today().slice(5,7):12;
  const csv=()=>{const rows=[["Month","Fuel","Other expenses","Documents","Total"],...A.m.map((a,i)=>[MN[i]+" "+yr,a.f,a.x,a.d,a.f+a.x+a.d]),["Total",A.F,A.X,A.D,A.T]];
@@ -461,7 +465,7 @@ function Reports({entries,exps,docs}){
    <div className="two"><div className="fld"><label>Year</label><${Dd} title="Year" opts=${years} val=${yr} on=${setYr}/></div><div className="fld"><label>Vehicle</label><${Dd} title="Vehicle" opts=${["All",...CFG.vehicles.map(v=>v.name)]} val=${veh} on=${setVeh} lab=${x=>x==="All"?"All vehicles":vlab(x)}/></div></div>
    <div className="two"><button className="btn outline" onClick=${csv}>⬇ CSV</button><button className="btn" onClick=${()=>window.print()}>🖨 Print / PDF</button></div></div></div>
   <div className="grid4">
-   ${S("Total cost",money(A.T),delta===null?sb("No data for "+(+yr-1)):html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#34d399")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs ${+yr-1}</span>`)}
+   ${S("Total cost",money(A.T),delta===null?sb("No data for "+(+yr-1)):html`<span className="tint" style=${tint(delta>0?"#f59e0b":"#34d399")}>${delta>0?"▲":"▼"} ${Math.abs(delta)}% vs ${+yr-1}${yr===today().slice(0,4)&&today().slice(5,7)!=="12"?" (same months)":""}</span>`)}
    ${S("Fuel",money(A.F),sb(A.T?Math.round(A.F/A.T*100)+"% of total":"—"))}
    ${S("Other expenses",money(A.X),sb(A.T?Math.round(A.X/A.T*100)+"% of total":"—"))}
    ${S("Documents",money(A.D),sb("Insurance, PUC, etc."))}
@@ -477,7 +481,7 @@ function Reports({entries,exps,docs}){
    ${!cats.length&&html`<div className="sb">No data for ${yr}.</div>`}
    ${cats.map(([k,v])=>html`<div className="vr" key=${k}><div><span>${k}</span><b>${money(v)} · ${Math.round(v/A.T*100)}%</b></div><div className="pb"><i style=${{width:v/A.T*100+"%"}}></i></div></div>`)}</div></div>
   ${veh==="All"&&Object.keys(A.bv).length>0&&html`<div className="card"><div className="ch"><h2>By vehicle</h2><p>Total ownership cost in ${yr}</p></div><div className="cc">
-   ${Object.keys(A.bv).map(n=>{const v=A.bv[n],t=v.f+v.x+v.d,km=v.o.length>1?Math.max(...v.o)-Math.min(...v.o):0;return html`<div className="drow" key=${n}><div className="mn"><b>${vInfo(n).icon} ${n}</b>
+   ${Object.keys(A.bv).map(n=>{const v=A.bv[n],t=v.f+v.x+v.d,km=v.km||0;return html`<div className="drow" key=${n}><div className="mn"><b>${vInfo(n).icon} ${n}</b>
     <div className="sb">Fuel ${money(v.f)} · Other ${money(v.x)} · Docs ${money(v.d)}${km?" · "+num(km)+" km · "+money(t/km)+"/km":""}</div></div><b>${money(t)}</b></div>`})}</div></div>`}</div>`}
 
 function ExpForm({editing,onSubmit,onCancel,fill}){
@@ -552,7 +556,7 @@ function Garage({docs,onAdd,onEdit,onDelete,entries,exps,svc,onSvcAdd,onSvcEdit,
      ${sel===d.id&&html`<div className="acts" style=${{paddingLeft:0,flexWrap:"wrap"}}>
       ${c&&html`<button className="btn outline sm" onClick=${()=>onAdd({vehicle:d.vehicle,type:d.type,provider:d.provider,number:d.number})}>🔄 Renew</button>`}
       <button className="btn outline sm" onClick=${()=>onEdit(d)}>✏️ Edit</button>
-      ${d.link&&html`<a className="btn outline sm" href=${d.link} target="_blank" rel="noopener">📎 File</a>`}
+      ${/^https?:\/\//i.test(d.link||"")&&html`<a className="btn outline sm" href=${d.link} target="_blank" rel="noopener">📎 File</a>`}
       <button className="btn outline sm" onClick=${()=>setDel(d)}>🗑 Delete</button></div>`}</div>`})}</div></div>`})}
   ${del&&html`<div className="ov" onClick=${()=>setDel(null)}><div className="dlg" onClick=${e=>e.stopPropagation()}><h3>Delete this document?</h3>
    <p>${del.vehicle} · ${del.type} · expires ${del.expiry}. This also removes it from your Google Sheet.</p>
@@ -735,7 +739,7 @@ function App(){
     <div className="vrow"><div style=${{flex:1,minWidth:0}}><${Seg} opts=${["Fuel","Expense"]} val=${kind} on=${setKind}/></div><${VoiceBtn} onParsed=${onVoice}/></div>
     ${kind==="Fuel"?html`<${Form} fill=${fill} entries=${entries} editing=${editing} onSubmit=${e=>{submit(e);setFill(null);setAddOpen(false)}} onCancel=${closeAdd}/>`:html`<${ExpForm} fill=${fill} editing=${editExp} onSubmit=${e=>{saveExp(e);setFill(null);setAddOpen(false)}} onCancel=${closeAdd}/>`}</div></div></div>
    <div className="col">
-    <div className=${sec("home")}><div className="noprint" style=${{marginBottom:12}}><${Seg} opts=${["Overview","Reports"]} val=${hv} on=${setHv}/></div>${hv==="Overview"?html`<${Dash} entries=${entries} docs=${docs} exps=${exps} svc=${svc} goHist=${()=>setTab("hist")}/>`:html`<${Reports} entries=${entries} exps=${exps} docs=${docs}/>`}</div>
+    <div className=${sec("home")}><div className="noprint" style=${{marginBottom:12}}><${Seg} opts=${["Overview","Reports"]} val=${hv} on=${setHv}/></div>${hv==="Overview"?html`<${Dash} entries=${entries} docs=${docs} exps=${exps} svc=${svc} goHist=${()=>setTab("hist")}/>`:html`<${Reports} entries=${entries} exps=${exps} docs=${docs} svc=${svc}/>`}</div>
     <div className=${sec("hist")}><${History} entries=${entries} exps=${exps} onEdit=${edit} onDelete=${del} onEditExp=${editExpense} onDelExp=${delExp}/></div>
     <div className=${sec("garage")}><${Garage} entries=${entries} exps=${exps} svc=${svc} onSvcAdd=${i=>setSvcForm(i)} onSvcEdit=${d=>setSvcForm(d)} onSvcDel=${delSvc} onSvcDone=${(s,odo)=>setSvcDone({s,odo})} docs=${docs} onAdd=${i=>setDocForm(i)} onEdit=${d=>setDocForm(d)} onDelete=${delDoc}/></div>
     <div className=${sec("set")}><${Setup} cfg=${cfg} onSave=${save} onRefresh=${()=>load()} onExport=${exportCsv}/></div></div>
